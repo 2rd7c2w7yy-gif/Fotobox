@@ -36,4 +36,5 @@ kopieren → in `config.js` als `albumUrl` eintragen → erscheint in der App al
   legen – 1 Tap auf „Zu ‚Fotos‘ hinzufügen“ ist das Minimum. Direktes Schreiben ohne
   Menü erlaubt Apple nicht.
 - Die App teilt die Datei **ohne Titel**, damit iOS sie als Foto erkennt und die Aktion anbietet.
-- Lokales Archiv (IndexedDB) liegt pro Gerät/Browser getrennt; im Safari-Privatmodus flüchtig.
+- Lokales Archiv (IndexedDB): **reload-sicher** – Filmstreifen überleben Seiten-Reloads und Neustarts
+  (erst „Website-Daten löschen“ entfernt sie; im Safari-Privatmodus flüchtig). Liegt pro Gerät/Browser getrennt.

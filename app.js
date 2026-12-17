@@ -99,7 +99,8 @@ async function runBurst() {
     strip.toBlob(b => {
       if (b) {
         stripBlob = b;
-        if (window.FotoDB) FotoDB.save(b).catch(() => {}); // lokales Archiv
+        // dauerhaft lokal speichern (IndexedDB – überlebt Seiten-Reload)
+        saveLocal(b);
         previewGrid.innerHTML = "";
         const img = document.createElement("img");
         img.src = URL.createObjectURL(b);
@@ -172,6 +173,23 @@ function roundRect(x, rx, ry, rw, rh, r) {
   x.arcTo(rx, ry, rx + rw, ry, r);
   x.closePath();
 }
+
+/* ---------- lokales Archiv (IndexedDB, reload-sicher) ---------- */
+async function saveLocal(blob) {
+  try {
+    await FotoDB.save(blob);
+    updateArchivCount();
+  } catch (e) {
+    uploadStatus.textContent = "⚠️ lokal speichern fehlgeschlagen (Privatmodus?) – Teilen/Download nutzen.";
+  }
+}
+async function updateArchivCount() {
+  try {
+    const items = await FotoDB.all();
+    el("archivCount").textContent = "💾 Archiv: " + items.length;
+  } catch (e) { /* Zähler optional */ }
+}
+updateArchivCount();
 
 /* ---------- Teilen (1 Tap) ---------- */
 function stripFile() {
