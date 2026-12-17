@@ -11,4 +11,11 @@
  *
  * Leer lassen ("") = gleiche Origin (lokaler Betrieb mit ./start.sh).
  */
-window.FOTOBOX = { api: "" };
+window.FOTOBOX = {
+  // Optional: Galerie-Server (siehe README). Leer = nur Teilen.
+  api: "",
+  // Optional: Oeffentlicher Link des geteilten iCloud-Albums
+  // (Fotos-App -> Album -> "Oeffentliche Website" aktivieren -> Link kopieren), z. B.:
+  // albumUrl: "https://www.icloud.com/sharedalbum/#B0J5nh4t1234abcd"
+  albumUrl: ""
+};

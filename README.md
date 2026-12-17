@@ -3,23 +3,24 @@
 Fotobox-Webapp, die **auf GitHub Pages läuft** (automatisch HTTPS – die Kamera
 funktioniert damit direkt im Safari auf iPhone/iPad, kein Mac/PC im Betrieb nötig).
 
-Fotos landen mit **einem Tap** im **geteilten iCloud-Album** und erscheinen so auf
-allen iPhones, iPads und MacBooks der eingeladenen Gäste.
+Fotos landen mit **einem Tap** in der **Fotos-App** des Booth-Geräts – und von dort
+automatisch auf allen iPhones, iPads und MacBooks (gemeinsame iCloud-Mediathek oder
+geteiltes Album). Läuft auf **jedem Gerät ohne Kurzbefehl oder sonstige Einrichtung**.
 
 ## Ablauf
 
 ```
-iPhone/iPad (Safari)          geteiltes iCloud-Album           Gäste-Geräte
-┌──────────────┐   Teilen    ┌──────────────────┐   iCloud    ┌──────────────┐
-│ Fotobox auf  │ ─────────▶  │ „Zu Album         │ ─────────▶  │  Foto ist    │
-│ GitHub Pages │  1 Tap      │  hinzufügen“     │   Sync      │  sofort da   │
-└──────────────┘             └──────────────────┘             └──────────────┘
+iPhone/iPad (Safari)                    Fotos-App            alle Geräte
+┌──────────────┐   Teilen  1 Tap        ┌──────────┐   Sync   ┌──────────────┐
+│ Fotobox auf  │ ─────────▶ "Zu ‚Fotos‘  │  Foto    │ ───────▶ │  Foto ist    │
+│ GitHub Pages │   hinzufügen"           │  landet  │         │  überall da  │
+└──────────────┘                        └──────────┘         └──────────────┘
 ```
 
-**Wichtig ehrlich:** Vollautomatisches Schreiben in ein Apple-Fotoalbum aus dem
-Browser heraus erlaubt Apple technisch nicht (keine API, kein Background-Zugriff).
-Der Share-Menü-Weg mit **1 Tap pro 3er-Serie** ist ohne Server das Maximum –
-und landet direkt im *geteilten* Album.
+**Wichtig ehrlich:** Vollautomatisches Schreiben in ein Apple-Fotoalbum direkt aus dem
+Browser heraus erlaubt Apple technisch nicht. Der Share-Menü-Weg mit **1 Tap pro
+3er-Serie** („Zu ‚Fotos‘ hinzufügen“, Standard auf jedem iOS-Gerät) ist ohne Server und
+ohne Kurzbefehl das Maximum – danach übernimmt iCloud (gemeinsame Mediathek / geteiltes Album).
 
 ## 1. App auf GitHub Pages veröffentlichen
 
@@ -31,31 +32,31 @@ und landet direkt im *geteilten* Album.
 4. Repo muss **public** sein (gratis GitHub Pages) – enthält nur die Webapp,
    keine Geheimnisse (siehe `.gitignore`)
 
-## 2. Getihltes Album einrichten (einmalig, auf einem iPhone/iPad/Mac)
+## 2. Alben/Sync einrichten (einmalig, auf EINEM Gerät des Gastgebers – danach läuft alles ohne Kurzbefehl)
 
-1. Fotos-App → Seitenleiste **„Geteilt“** → **„Neues geteiltes Album“**, z. B. Name **„Fotobox“**
-2. **Gäste einladen** (Apple-ID-E-Mails/Telefonnummern) – oder „Öffentliche Website“,
-   dann reicht ein Link zum Anschauen/Hochladen über iCloud.com
-3. **Kurzbefehl „Fotobox“ einrichten (einmalig, empfohlen – danach 1 Tap direkt ins geteilte Album):**
-   1. Kurzbefehle-App → **„+“** → oben Name **„Fotobox“** vergeben
-   2. Aktion **„Fotos zu Album hinzufügen“** hinzufügen
-   3. In der Aktion das Album **„Fotobox“** (das geteilte) auswählen
-   4. Oben über das **(i)** → **„Im Share-Menü anzeigen“** aktivieren
-   5. Fertig – im Share-Menü unter **„Kurzbefehle“ → „Fotobox“** landen alle 3 Fotos
-      auf einmal im geteilten Album
+**Variante A – gemeinsame iCloud-Fotomediathek (vollautomatisch auf alle Geräte):**
+Einstellungen → [dein Name] → Familienfreigabe → **„Gemeinsame Mediathek“** aktivieren.
+Dann synct jedes Foto, das auf einem Gerät der Familie in „Fotos“ landet, automatisch
+auf iPhone/iPad/Mac aller Mitglieder. Kein Album, kein Kurzbefehl nötig.
 
-   ⚠️ Hinweis: Die System-Aktion **„Zu ‚Fotos‘ hinzufügen“** (in den Teilen-Erweiterungen
-   aktivierbar) speichert nur in die Mediathek („Zuletzt hinzugefügt“), **nicht** ins Album.
-   Alternative ohne Kurzbefehl: „Zu ‚Fotos‘ hinzufügen“ → Fotos-App → Foto teilen →
-   **„Zu Album hinzufügen“** → Album „Fotobox“ (2 Schritte).
+**Variante B – geteiltes Album „Fotobox“:**
+1. Fotos-App → Seitenleiste **„Geteilt“** → **„Neues geteiltes Album“** → Name **„Fotobox“**
+2. Gäste einladen (Apple-IDs) und/oder **„Öffentliche Website“** aktivieren → Link kopieren
+3. Den Link in `config.js` als `albumUrl` eintragen (wird in der App als Button/QR angezeigt)
 
-## 3. Party-Ablauf
+## 3. Party-Ablauf (auf jedem iPhone/iPad, ohne Kurzbefehl)
 
 1. Fotobox auf dem Booth-iPhone/iPad öffnen: `https://<user>.github.io/<repo>/`
 2. **„Kamera aktivieren“** → Countdown wählen → **„📸 3er-Serie!“**
 3. Vorschau der 3 Fotos → **„📤 Ins Album teilen“**
-4. Im iOS-Share-Menü: **„Kurzbefehle“ → „Fotobox“** (1 Tap) → alle 3 Fotos landen im geteilten Album „Fotobox“
-5. Fertig – alle Gäste sehen die Fotos sofort im geteilten Album (iCloud-Sync)
+4. Im iOS-Share-Menü: **„Zu ‚Fotos‘ hinzufügen“** (1 Tap, Standard-Aktion – die App teilt die
+   Dateien ohne Titel, damit iOS sie als Fotos erkennt und die Aktion anbietet)
+   → alle 3 Fotos landen in der Fotos-App des Booth-Geräts
+5. Von dort automatisch weiter: gemeinsame Mediathek (Variante A) oder
+   Fotos-App → Foto → **„Zu Album hinzufügen“** → „Fotobox“ (Variante B).
+   Hinweis: „Zu Album hinzufügen“ gibt es im Share-Menü nur innerhalb der Fotos-App,
+   nicht beim Teilen aus dem Safari – dafür ist Variante A (gemeinsame Mediathek) oder
+   der öffentliche Album-Link (QR in der App) der Weg ohne Extra-Schritte.
 6. Schlechte Fotos: einfach nicht teilen (Preview = Review) oder später im Album löschen
 
 ## Funktionen

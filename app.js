@@ -166,10 +166,12 @@ async function shareToAlbum() {
   const files = burstFiles();
   if (!files.length) return;
   uploadStatus.textContent = "";
+  // WICHTIG: kein title/text/url mitgeben – sonst behandelt iOS die Dateien
+  // als Dokument und „Zu ‚Fotos‘ hinzufügen“ erscheint nicht im Share-Menü.
   if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
     try {
-      await navigator.share({ files, title: "🎉 Fotobox" });
-      uploadStatus.textContent = "👍 Geteilt – jetzt im Share-Menü „Zu Album hinzufügen“ → „Fotobox“ wählen.";
+      await navigator.share({ files });
+      uploadStatus.textContent = "👍 Geteilt – im Share-Menü „Zu ‚Fotos‘ hinzufügen“ wählen (1 Tap, ohne Kurzbefehl).";
       return;
     } catch (e) { if (e && e.name === "AbortError") return; /* sonst Fallback */ }
   }
@@ -290,6 +292,12 @@ async function upload(blob) {
 async function loadInfo() {
   const galleryUrl = location.origin + "/gallery.html";
   el("galleryUrl").textContent = galleryUrl;
+  // Optionaler oeffentlicher Album-Link (config.js -> albumUrl)
+  if (window.FOTOBOX && window.FOTOBOX.albumUrl) {
+    el("albumLinkRow").hidden = false;
+    el("albumLinkBtn").href = window.FOTOBOX.albumUrl;
+    el("albumUrlText").textContent = window.FOTOBOX.albumUrl;
+  }
   if (window.QRCode) {
     el("qr").innerHTML = "";
     new QRCode(el("qr"), { text: galleryUrl, width: 140, height: 140 });

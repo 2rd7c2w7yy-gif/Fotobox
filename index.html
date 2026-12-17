@@ -75,23 +75,23 @@
 
   <!-- Info -->
   <section class="info">
-    <h2>📲 So landet's im geteilten Album</h2>
+    <h2>📲 So landet's im Album – auf jedem Gerät, ohne Kurzbefehl</h2>
     <p>1. <strong>📸 3er-Serie</strong> machen → Vorschau erscheint<br>
        2. <strong>„📤 Ins Album teilen“</strong> tippen<br>
-       3. Im iOS-Share-Menü <strong>„Zu Album hinzufügen“</strong> (oder deinen Shortcut <em>„Fotobox“</em>) wählen
-          → geteiltes Album <strong id="albumName">„Fotobox“</strong><br>
-       4. Fertig – erscheint per iCloud auf allen iPhones, iPads &amp; Macs der eingeladenen Gäste. 🎉</p>
+       3. Im iOS-Share-Menü <strong>„Zu ‚Fotos‘ hinzufügen“</strong> (1 Tap, Standard auf jedem
+          iPhone/iPad – kein Kurzbefehl nötig) → Fotos landen in der Fotos-App<br>
+       4. Von dort auf alle Geräte: <strong>gemeinsame iCloud-Fotomediathek</strong> (Familienfreigabe)
+          oder <strong>geteiltes Album</strong> (Link unten bzw. Fotos-App → „Zu Album hinzufügen“). 🎉</p>
+    <p id="albumLinkRow" hidden>🌐 Geteiltes Album (öffnet auf jedem Gerät): <a id="albumLinkBtn" class="btn small" target="_blank" rel="noopener">Album öffnen</a> <code id="albumUrlText"></code></p>
     <details class="hint">
-      <summary>Fotos landen nicht im Album? So geht's richtig (1× einrichten)</summary>
-      <p>⚠️ <em>„Zu ‚Fotos‘ hinzufügen“</em> (in den Teilen-Erweiterungen aktivierbar) speichert nur in die
-         Mediathek – <strong>nicht</strong> ins geteilte Album.</p>
-      <p><strong>Empfohlen – Kurzbefehl „Fotobox“ (danach 1 Tap direkt ins Album):</strong><br>
-         Kurzbefehle-App → „+“ → Name <em>„Fotobox“</em> → Aktion <em>„Fotos zu Album hinzufügen“</em> wählen →
-         Album <em>„Fotobox“</em> (das geteilte) einstellen → oben über das (i) →
-         <em>„Im Share-Menü anzeigen“</em> aktivieren.<br>
-         Dann im Share-Menü: <em>„Kurzbefehle“ → „Fotobox“</em> → alle 3 Fotos landen sofort im geteilten Album.</p>
-      <p><strong>Alternative (2 Schritte):</strong> Share-Menü → <em>„Zu ‚Fotos‘ hinzufügen“</em> →
-         in der Fotos-App das Foto öffnen → Teilen → <em>„Zu Album hinzufügen“</em> → Album „Fotobox“.</p>
+      <summary>Wie kommen die Fotos ins geteilte Album?</summary>
+      <p><strong>1 Tap:</strong> Share-Menü → <em>„Zu ‚Fotos‘ hinzufügen“</em> → Foto ist in der Fotos-App dieses Geräts.</p>
+      <p><strong>Automatisch auf alle Geräte:</strong> <em>gemeinsame iCloud-Fotomediathek</em> aktivieren
+         (Einstellungen → [dein Name] → Familienfreigabe → „Gemeinsame Mediathek“) – jedes Foto synct
+         dann sofort auf iPhone/iPad/Mac aller Familienmitglieder, ganz ohne Album.</p>
+      <p><strong>Oder geteiltes Album:</strong> Fotos-App → Foto → Teilen → <em>„Zu Album hinzufügen“</em> → „Fotobox“.
+         Oder den öffentlichen Album-Link oben auf jedem Gerät öffnen und dort „Fotos hinzufügen“
+         (geht in jedem Browser, auch ohne Apple-ID).</p>
     </details>
     <p>Optionale Live-Galerie (nur mit Server, siehe <code>config.js</code>): <code id="galleryUrl">…</code></p>
     <div id="qr" class="qr"></div>
