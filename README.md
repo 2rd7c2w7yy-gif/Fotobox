@@ -36,17 +36,25 @@ und landet direkt im *geteilten* Album.
 1. Fotos-App → Seitenleiste **„Geteilt“** → **„Neues geteiltes Album“**, z. B. Name **„Fotobox“**
 2. **Gäste einladen** (Apple-ID-E-Mails/Telefonnummern) – oder „Öffentliche Website“,
    dann reicht ein Link zum Anschauen/Hochladen über iCloud.com
-3. Optional Shortcut für 1-Tap-Upload anlegen (empfohlen):
-   - Kurzbefehle-App → **„+“** → Name „Fotobox“
-   - Aktion **„Fotos zu Album hinzufügen“** → Album „Fotobox“ wählen
-   - In den Details (i) → **„Im Share-Menü anzeigen“** aktivieren
+3. **Foto-Aktion im Share-Menü einrichten (einmalig, eine der beiden Varianten):**
+   - **Variante A – „Zu Album hinzufügen“ aktivieren:** Beliebiges Foto teilen → im Share-Menü
+     ganz nach unten auf **„Erweiterungen bearbeiten …“** → **„Zu Album hinzufügen“** einschalten.
+     Danach erscheint die Aktion direkt im Share-Menü, Alben-Auswahl inklusive.
+   - **Variante B – Kurzbefehl „Fotobox“ (empfohlen, danach 1 Tap):**
+     1. Kurzbefehle-App → **„+“** → oben Name **„Fotobox“** vergeben
+     2. Aktion **„Fotos zu Album hinzufügen“** hinzufügen
+     3. In der Aktion das Album **„Fotobox“** (das geteilte) auswählen
+     4. Oben über das **(i)** → **„Im Share-Menü anzeigen“** aktivieren
+     5. Fertig – im Share-Menü unter **„Kurzbefehle“ → „Fotobox“** landen alle 3 Fotos
+        auf einmal im geteilten Album.
 
 ## 3. Party-Ablauf
 
 1. Fotobox auf dem Booth-iPhone/iPad öffnen: `https://<user>.github.io/<repo>/`
 2. **„Kamera aktivieren“** → Countdown wählen → **„📸 3er-Serie!“**
 3. Vorschau der 3 Fotos → **„📤 Ins Album teilen“**
-4. Im iOS-Share-Menü: **Shortcut „Fotobox“** (1 Tap) oder **„Zu Album hinzufügen“** → Album „Fotobox“
+4. Im iOS-Share-Menü: **Kurzbefehle → „Fotobox“** (1 Tap) oder **„Zu Album hinzufügen“** → Album „Fotobox“
+   *(fehlt die Aktion: siehe Schritt 3 – „Erweiterungen bearbeiten …“)*
 5. Fertig – alle Gäste sehen die Fotos sofort im geteilten Album (iCloud-Sync)
 6. Schlechte Fotos: einfach nicht teilen (Preview = Review) oder später im Album löschen
 
