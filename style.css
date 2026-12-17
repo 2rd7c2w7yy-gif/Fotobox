@@ -9,6 +9,7 @@
   --ok: #3ddc84;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }  /* sonst schlägt .cam-off/.countdown (display:flex) das hidden-Attribut */
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
