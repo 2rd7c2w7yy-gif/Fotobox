@@ -15,7 +15,7 @@ synct es automatisch auf alle Geräte).
 index.html    Fotobox: Live-Kamera, Countdown, 3er-Serie, Filmstreifen, Teilen
 app.js        Logik (Kamera, Filmstreifen-Komposition, IndexedDB-Save, Share)
 db.js         IndexedDB-Helper – lokaler Zwischenspeicher auf dem Gerät
-archiv.html   Archiv: alle Filmstreifen dieses Geräts (blättern, teilen, löschen, Download)
+Archiv       Ansicht in index.html: alle Filmstreifen lokal (IndexedDB, reload-sicher) – blättern, teilen, löschen, Download
 config.js     optional: albumUrl (öffentlicher Link des geteilten iCloud-Albums)
 .github/workflows/pages.yml   Auto-Deploy auf GitHub Pages bei Push auf main
 ```
@@ -38,3 +38,5 @@ kopieren → in `config.js` als `albumUrl` eintragen → erscheint in der App al
 - Die App teilt die Datei **ohne Titel**, damit iOS sie als Foto erkennt und die Aktion anbietet.
 - Lokales Archiv (IndexedDB): **reload-sicher** – Filmstreifen überleben Seiten-Reloads und Neustarts
   (erst „Website-Daten löschen“ entfernt sie; im Safari-Privatmodus flüchtig). Liegt pro Gerät/Browser getrennt.
+- **Kamera bleibt aktiv:** Archiv ist eine Ansicht innerhalb derselben Seite – der Stream läuft beim
+  Hin- und Herwechseln weiter. Über den **📷-Schalter** in der Bedienung lässt sich die Kamera gezielt an-/abschalten.

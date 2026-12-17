@@ -1,14 +1,17 @@
-/* 🎉 Fotobox – minimal: Live-Selfview, 3er-Serie (je 3 s Abstand) als ein
-   Filmstreifen-Bild, lokaler Zwischenspeicher (IndexedDB), 1-Tap-Teilen. */
+/* 🎉 Fotobox – minimal: Live-Selfview (bleibt aktiv), 3er-Serie (je 3 s) als ein
+   Filmstreifen-Bild, lokales Archiv (IndexedDB, reload-sicher), 1-Tap-Teilen. */
 "use strict";
 
 const video = document.getElementById("video");
 const el = (id) => document.getElementById(id);
 const btnShoot = el("btnShoot"), btnCamera = el("btnCamera"), btnStartCam = el("btnStartCam");
+const camToggle = el("camToggle");
 const countdownEl = el("countdown"), flashEl = el("flash"), camOff = el("camOff");
 const previewWrap = el("previewWrap"), previewGrid = el("previewGrid");
 const btnRetake = el("btnRetake"), btnShare = el("btnShare");
 const uploadStatus = el("uploadStatus");
+const boothView = el("boothView"), archivView = el("archivView");
+const btnViewArchiv = el("btnViewArchiv");
 
 let stream = null;
 let facing = "user";
@@ -18,6 +21,18 @@ let stripBlob = null;
 const BURST_COUNT = 3;
 const BURST_GAP = 3000;   // 3 Sekunden zwischen den Aufnahmen
 const COUNTDOWN = 3;      // Sekunden vor der ersten Aufnahme
+
+/* ---------- Ansichten umschalten (Kamera-Stream bleibt aktiv!) ---------- */
+function showView(name) {
+  const archiv = name === "archiv";
+  boothView.hidden = archiv;
+  archivView.hidden = !archiv;
+  btnViewArchiv.textContent = archiv ? "📸 Fotobox" : "💾 Archiv";
+  if (archiv) renderArchiv();
+}
+btnViewArchiv.onclick = () => showView(archivView.hidden ? "archiv" : "booth");
+el("archivCount").onclick = (e) => { e.preventDefault(); showView("archiv"); };
+el("linkArchiv").onclick = (e) => { e.preventDefault(); showView("archiv"); };
 
 /* ---------- Kamera + Live-Selfview ---------- */
 async function startCamera() {
@@ -33,16 +48,32 @@ async function startCamera() {
     el("liveBadge").hidden = false;
     camOff.hidden = true;
     camOff.style.display = "none";
+    camToggle.checked = true;
     btnShoot.disabled = false;
     el("statusText").textContent = "Live – du siehst dich selbst";
   } catch (e) {
+    camToggle.checked = false;
     camOff.querySelector("p").textContent = "⚠️ Kamera nicht verfügbar: " + e.message;
     camOff.hidden = false;
+    camOff.style.display = "";
     btnShoot.disabled = true;
   }
 }
+function stopCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  video.srcObject = null;
+  camToggle.checked = false;
+  el("liveBadge").hidden = true;
+  camOff.querySelector("p").textContent = "📷 Kamera starten";
+  camOff.hidden = false;
+  camOff.style.display = "";
+  btnShoot.disabled = true;
+  el("statusText").textContent = "Kamera aus";
+}
 btnStartCam.onclick = startCamera;
-btnCamera.onclick = () => { facing = facing === "user" ? "environment" : "user"; startCamera(); };
+camToggle.onchange = () => { camToggle.checked ? startCamera() : stopCamera(); };
+btnCamera.onclick = () => { facing = facing === "user" ? "environment" : "user"; if (stream) startCamera(); };
 
 /* ---------- Ton ---------- */
 let audioCtx = null;
@@ -60,7 +91,7 @@ function beep(freq = 880, dur = 0.08, when = 0) {
 
 /* ---------- Countdown (fest 3 s) → 3er-Serie ---------- */
 btnShoot.onclick = () => {
-  if (busy) return;
+  if (busy || !stream) return;
   busy = true;
   let i = COUNTDOWN;
   countdownEl.hidden = false;
@@ -96,18 +127,17 @@ async function runBurst() {
   const strip = composeFilmstrip(shots);
   stripBlob = null;
   if (strip) {
-    strip.toBlob(b => {
+    strip.toBlob(async b => {
       if (b) {
         stripBlob = b;
-        // dauerhaft lokal speichern (IndexedDB – überlebt Seiten-Reload)
-        saveLocal(b);
+        await saveLocal(b);   // dauerhaft lokal (IndexedDB)
         previewGrid.innerHTML = "";
         const img = document.createElement("img");
         img.src = URL.createObjectURL(b);
-        img.className = "preview-thumb strip";
+        img.className = "preview-thumb";
         previewGrid.appendChild(img);
         previewWrap.hidden = false;
-        uploadStatus.textContent = "💾 im Archiv – und bereit zum Teilen";
+        uploadStatus.textContent = "💾 im Archiv gespeichert – bereit zum Teilen";
         btnShare.classList.add("pulse");
       }
       busy = false;
@@ -180,7 +210,7 @@ async function saveLocal(blob) {
     await FotoDB.save(blob);
     updateArchivCount();
   } catch (e) {
-    uploadStatus.textContent = "⚠️ lokal speichern fehlgeschlagen (Privatmodus?) – Teilen/Download nutzen.";
+    uploadStatus.textContent = "⚠️ lokal speichern fehlgeschlagen (Privatmodus?) – Teilen nutzen.";
   }
 }
 async function updateArchivCount() {
@@ -189,7 +219,54 @@ async function updateArchivCount() {
     el("archivCount").textContent = "💾 Archiv: " + items.length;
   } catch (e) { /* Zähler optional */ }
 }
-updateArchivCount();
+
+/* ---------- Archiv-Ansicht ---------- */
+let currentEntry = null;
+async function renderArchiv() {
+  let items = [];
+  try { items = await FotoDB.all(); } catch (e) { /* Privatmodus */ }
+  el("empty").style.display = items.length ? "none" : "block";
+  const grid = el("grid");
+  grid.innerHTML = "";
+  items.forEach(entry => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.src = URL.createObjectURL(entry.blob);
+    img.onclick = () => openLb(entry);
+    card.appendChild(img);
+    grid.appendChild(card);
+  });
+  updateArchivCount();
+}
+function fileOf(entry) {
+  return new File([entry.blob], `fotobox-filmstreifen-${entry.id}.jpg`, { type: "image/jpeg" });
+}
+function openLb(entry) {
+  currentEntry = entry;
+  const f = fileOf(entry);
+  el("lightboxImg").src = URL.createObjectURL(entry.blob);
+  el("lbDl").href = el("lightboxImg").src;
+  el("lbDl").download = f.name;
+  el("lightbox").classList.add("open");
+}
+el("lbClose").onclick = () => el("lightbox").classList.remove("open");
+el("lightbox").onclick = (e) => { if (e.target === el("lightbox")) el("lightbox").classList.remove("open"); };
+el("lbShare").onclick = async () => {
+  if (!currentEntry) return;
+  const files = [fileOf(currentEntry)];
+  if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files }); } catch (e) { /* abgebrochen */ }
+  }
+};
+el("lbDel").onclick = async () => {
+  if (currentEntry && confirm("Filmstreifen wirklich löschen?")) {
+    try { await FotoDB.del(currentEntry.id); } catch (e) {}
+    el("lightbox").classList.remove("open");
+    renderArchiv();
+  }
+};
 
 /* ---------- Teilen (1 Tap) ---------- */
 function stripFile() {
@@ -197,7 +274,6 @@ function stripFile() {
     ? [new File([stripBlob], `fotobox-filmstreifen-${Date.now()}.jpg`, { type: "image/jpeg" })]
     : [];
 }
-
 async function shareStrip() {
   const files = stripFile();
   if (!files.length) return;
@@ -211,7 +287,6 @@ async function shareStrip() {
       return;
     } catch (e) { if (e && e.name === "AbortError") return; }
   }
-  // Fallback: Download (liegt dann in „Dateien“)
   files.forEach(f => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(f);
@@ -220,7 +295,6 @@ async function shareStrip() {
   });
   uploadStatus.textContent = "⬇️ Als Datei geladen (in „Dateien“).";
 }
-
 btnShare.onclick = shareStrip;
 btnRetake.onclick = () => { previewWrap.hidden = true; stripBlob = null; btnShare.classList.remove("pulse"); };
 
@@ -237,3 +311,4 @@ function loadInfo() {
   }
 }
 loadInfo();
+updateArchivCount();
