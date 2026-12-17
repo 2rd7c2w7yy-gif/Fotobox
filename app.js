@@ -133,6 +133,8 @@ async function runBurst() {
     strip.toBlob(b => {
       if (b) {
         stripBlob = b;
+        // lokal auf dem Gerät zwischenspeichern (IndexedDB, außerhalb der Fotos-App)
+        if (window.FotoDB) FotoDB.save(b).catch(() => {});
         previewGrid.innerHTML = "";
         const img = document.createElement("img");
         img.src = URL.createObjectURL(b);

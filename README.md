@@ -63,6 +63,9 @@ auf iPhone/iPad/Mac aller Mitglieder. Kein Album, kein Kurzbefehl nötig.
 ## Funktionen
 
 - 📸 3er-Serie pro Auslöser (Countdown 3 s / 5 s / sofort) – wird als **ein Filmstreifen-Bild** gespeichert (3 Felder + Lochstreifen); du siehst dich während der Aufnahme live im Selfie-Spiegel
+- 💾 **Lokaler Zwischenspeicher (IndexedDB):** Jeder Filmstreifen landet automatisch auf dem Gerät –
+  außerhalb der Fotos-App. Blättern, teilen, löschen, Download in der Seite **„Archiv“** (`archiv.html`)
+- Später ins Album verschieben: Fotos-App → Bild öffnen → Teilen → **„Zu Album hinzufügen“** → Album „Fotobox“
 - 🎨 7 Filter (Normal, S/W, Sepia, Vintage, Cool, Warm, Kontrast) – reine Pixel-Berechnung, läuft in jedem Browser
 - 🖼️ 4 Rahmen (Party, Gold, Retro, Rosa) + wählbare Emoji-Sticker
 - 🔊 Countdown- & Auslöser-Töne (WebAudio), Blitz-Effekt
@@ -93,9 +96,11 @@ dienen soll. Der automatische Import in ein lokales Fotos-Album
 ```
 index.html            Fotobox (Kamera, 3er-Serie, Filter, Teilen) – liegt im Repo-Root,
 app.js, style.css     damit GitHub Pages die App direkt unter https://<user>.github.io/<repo>/ ausliefert
+archiv.html           lokales Archiv der Filmstreifen (IndexedDB auf dem Gerät)
+db.js                 IndexedDB-Helper (lokaler Zwischenspeicher)
 gallery.html          Live-Galerie (nur mit optionalem Server)
 review.html           Review/Freigabe (nur mit optionalem Server, PIN)
-config.js             API-Basis für optionalen Server (leer = nur Teilen)
+config.js             API-Basis für optionalen Server + albumUrl (leer = nur Teilen)
 server.py             Optionaler Galerie-Server (jede Python-3-Maschine)
 start.sh, make-cert.sh, config.example.json
 .github/workflows/pages.yml   Auto-Deploy auf GitHub Pages (Root)

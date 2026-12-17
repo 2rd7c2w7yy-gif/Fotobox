@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>🎉 Fotobox</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header>
   <h1>🎉 Fotobox</h1>
   <div class="header-links">
+    <a href="archiv.html" class="btn small">💾 Archiv</a>
     <a href="gallery.html" class="btn small">🖼️ Galerie</a>
     <a href="review.html" class="btn small">✅ Review</a>
   </div>
@@ -93,6 +94,9 @@
          Oder den öffentlichen Album-Link oben auf jedem Gerät öffnen und dort „Fotos hinzufügen“
          (geht in jedem Browser, auch ohne Apple-ID).</p>
     </details>
+    <p>💾 Jeder Filmstreifen wird zusätzlich <strong>lokal auf diesem Gerät</strong> zwischengespeichert –
+       ansehen/löschen/teilen im <a href="archiv.html"><strong>Archiv</strong></a>.
+       Später ins Album: Fotos-App → Bild → „Zu Album hinzufügen“.</p>
     <p>Optionale Live-Galerie (nur mit Server, siehe <code>config.js</code>): <code id="galleryUrl">…</code></p>
     <div id="qr" class="qr"></div>
   </section>
@@ -103,7 +107,8 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="db.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
