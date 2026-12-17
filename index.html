@@ -4,24 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>🎉 Fotobox</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header>
   <h1>🎉 Fotobox</h1>
   <div class="header-links">
     <a href="archiv.html" class="btn small">💾 Archiv</a>
-    <a href="gallery.html" class="btn small">🖼️ Galerie</a>
-    <a href="review.html" class="btn small">✅ Review</a>
   </div>
 </header>
 
 <main>
-  <!-- Live-Kamera -->
   <section class="stage">
-    <div class="video-wrap" id="videoWrap">
+    <!-- Live-Selfview -->
+    <div class="video-wrap">
       <video id="video" autoplay playsinline muted></video>
-      <canvas id="canvas" hidden></canvas>
       <div id="liveBadge" class="live-badge" hidden>● LIVE</div>
       <div id="countdown" class="countdown" hidden>3</div>
       <div id="burstLabel" class="burst-label" hidden>📸 1/3</div>
@@ -33,82 +30,38 @@
       </div>
     </div>
 
-    <!-- Vorschau der 3er-Serie -->
+    <!-- eine einzige Aktion -->
+    <div class="controls">
+      <button id="btnCamera" class="btn">🔄 Kamera</button>
+      <button id="btnShoot" class="btn shoot" disabled>📸 Filmstreifen!</button>
+    </div>
+
+    <!-- Ergebnis: ein Filmstreifen-Bild -->
     <div id="previewWrap" class="preview-wrap" hidden>
       <div id="previewGrid" class="preview-grid"></div>
       <div class="preview-actions">
-        <button id="btnShare" class="btn primary">📤 Filmstreifen teilen</button>
+        <button id="btnShare" class="btn primary">📤 In Fotos teilen</button>
         <button id="btnRetake" class="btn">🔁 Nochmal</button>
-        <button id="btnKeep" class="btn" hidden>💾 Server</button>
-        <button id="btnDownload" class="btn">⬇️ Download</button>
       </div>
       <p id="uploadStatus" class="upload-status"></p>
     </div>
   </section>
 
-  <!-- Bedienung -->
-  <section class="controls">
-    <div class="row">
-      <button id="btnCamera" class="btn" title="Kamera wechseln">🔄 Kamera</button>
-      <select id="selCountdown" class="btn" title="Countdown">
-        <option value="3">⏱️ 3 Sekunden</option>
-        <option value="5">⏱️ 5 Sekunden</option>
-        <option value="0">⚡ Sofort</option>
-      </select>
-      <button id="btnShoot" class="btn shoot" disabled>📸 3er-Serie!</button>
-    </div>
-
-    <div class="row">
-      <span class="label">Filter:</span>
-      <div id="filters" class="chips"></div>
-    </div>
-
-    <div class="row">
-      <span class="label">Rahmen:</span>
-      <div id="frames" class="chips"></div>
-    </div>
-
-    <div class="row">
-      <span class="label">Sticker:</span>
-      <div id="stickers" class="chips"></div>
-    </div>
-  </section>
-
-  <!-- Info -->
   <section class="info">
-    <h2>📲 So landet's im Album – auf jedem Gerät, ohne Kurzbefehl</h2>
-    <p>1. <strong>📸 3er-Serie</strong> machen (du siehst dich die ganze Zeit live im Spiegel)<br>
-       2. <strong>„📤 Filmstreifen teilen“</strong> tippen – die 3 Fotos sind ein einziges Filmstreifen-Bild<br>
-       3. Im iOS-Share-Menü <strong>„Zu ‚Fotos‘ hinzufügen“</strong> (1 Tap, Standard auf jedem
-          iPhone/iPad – kein Kurzbefehl nötig) → Filmstreifen landet in der Fotos-App<br>
-       4. Von dort auf alle Geräte: <strong>gemeinsame iCloud-Fotomediathek</strong> (Familienfreigabe)
-          oder <strong>geteiltes Album</strong> (Link unten bzw. Fotos-App → „Zu Album hinzufügen“). 🎉</p>
-    <p id="albumLinkRow" hidden>🌐 Geteiltes Album (öffnet auf jedem Gerät): <a id="albumLinkBtn" class="btn small" target="_blank" rel="noopener">Album öffnen</a> <code id="albumUrlText"></code></p>
-    <details class="hint">
-      <summary>Wie kommen die Fotos ins geteilte Album?</summary>
-      <p><strong>1 Tap:</strong> Share-Menü → <em>„Zu ‚Fotos‘ hinzufügen“</em> → Foto ist in der Fotos-App dieses Geräts.</p>
-      <p><strong>Automatisch auf alle Geräte:</strong> <em>gemeinsame iCloud-Fotomediathek</em> aktivieren
-         (Einstellungen → [dein Name] → Familienfreigabe → „Gemeinsame Mediathek“) – jedes Foto synct
-         dann sofort auf iPhone/iPad/Mac aller Familienmitglieder, ganz ohne Album.</p>
-      <p><strong>Oder geteiltes Album:</strong> Fotos-App → Foto → Teilen → <em>„Zu Album hinzufügen“</em> → „Fotobox“.
-         Oder den öffentlichen Album-Link oben auf jedem Gerät öffnen und dort „Fotos hinzufügen“
-         (geht in jedem Browser, auch ohne Apple-ID).</p>
-    </details>
-    <p>💾 Jeder Filmstreifen wird zusätzlich <strong>lokal auf diesem Gerät</strong> zwischengespeichert –
-       ansehen/löschen/teilen im <a href="archiv.html"><strong>Archiv</strong></a>.
-       Später ins Album: Fotos-App → Bild → „Zu Album hinzufügen“.</p>
-    <p>Optionale Live-Galerie (nur mit Server, siehe <code>config.js</code>): <code id="galleryUrl">…</code></p>
+    <p><strong>So geht's:</strong> 📸 Filmstreifen! → 3 Fotos mit je 3 s Abstand → ein Filmstreifen-Bild →
+       <strong>„📤 In Fotos teilen“</strong> → im Menü <strong>„Zu ‚Fotos‘ hinzufügen“</strong> (1 Tap) →
+       landet in der Fotos-App. Von dort weiter ins Album: Fotos-App → Bild → „Zu Album hinzufügen“.</p>
+    <p id="albumLinkRow" hidden><a id="albumLinkBtn" class="btn small" target="_blank" rel="noopener">🌐 Geteiltes Album öffnen</a></p>
     <div id="qr" class="qr"></div>
+    <p class="muted small">💾 Jeder Filmstreifen wird automatisch im <a href="archiv.html">lokalen Archiv</a> dieses Geräts zwischengespeichert.</p>
   </section>
 </main>
 
-<footer>
-  <span id="statusDot" class="dot off"></span> <span id="statusText">GitHub-Pages-Modus – Teilen statt Server</span>
-</footer>
+<footer><span id="statusDot" class="dot on"></span> <span id="statusText">Bereit</span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=6"></script>
-<script src="db.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="db.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   --ok: #3ddc84;
 }
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }  /* sonst schlägt .cam-off/.countdown (display:flex) das hidden-Attribut */
+[hidden] { display: none !important; }  /* sonst schlägt display:flex das hidden-Attribut */
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -38,10 +38,9 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 }
 .btn.shoot {
   background: var(--accent); border-color: var(--accent); color: #fff;
-  font-weight: 700; font-size: 1.05rem; padding: 12px 22px;
+  font-weight: 700; font-size: 1.1rem; padding: 14px 26px; flex: 1;
 }
 .btn.shoot:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn.ok { background: var(--ok); border-color: var(--ok); color: #06281a; font-weight: 600; }
 .btn.danger { background: #c62828; border-color: #c62828; color: #fff; }
 
 .stage { display: flex; flex-direction: column; gap: 12px; }
@@ -72,50 +71,28 @@ video.mirrored { transform: scaleX(-1); }  /* Spiegel nur bei Frontkamera */
   align-items: center; justify-content: center; background: #1a1724; text-align: center; padding: 20px;
 }
 
+.controls { display: flex; gap: 10px; background: var(--panel); border-radius: 16px; padding: 14px; }
+
 .preview-wrap { background: var(--panel); border-radius: 16px; padding: 14px; }
-.preview-grid { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.preview-thumb { width: 30%; min-width: 140px; border-radius: 10px; border: 2px solid var(--accent2); }
-.preview-thumb.strip { width: 100%; max-width: 640px; }
-.preview-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.preview-grid { display: flex; gap: 10px; justify-content: center; }
+.preview-thumb { width: 100%; max-width: 640px; border-radius: 10px; border: 2px solid var(--accent2); }
+.preview-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
 .upload-status { text-align: center; color: var(--accent2); min-height: 1.2em; }
 
-.controls { background: var(--panel); border-radius: 16px; padding: 14px; margin-top: 12px; }
-.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.row:last-child { margin-bottom: 0; }
-.label { color: var(--muted); font-size: 0.9rem; min-width: 60px; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip {
-  background: var(--panel2); border: 1px solid #443c5e; color: var(--text);
-  border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 0.9rem;
-}
-.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-.strip, .info { background: var(--panel); border-radius: 16px; padding: 14px; margin-top: 12px; }
-.strip-inner { display: flex; gap: 8px; overflow-x: auto; }
-.thumb { height: 80px; border-radius: 8px; }
+.info { background: var(--panel); border-radius: 16px; padding: 14px; margin-top: 12px; }
 .muted { color: var(--muted); }
 .small { font-size: 0.8rem; }
 code { background: var(--panel2); padding: 2px 6px; border-radius: 6px; }
 .qr { margin-top: 10px; display: flex; justify-content: center; }
-.hint { margin-top: 10px; background: var(--panel2); border-radius: 10px; padding: 10px 14px; }
-.hint summary { cursor: pointer; font-weight: 600; color: var(--accent2); }
-.hint p { margin: 8px 0 0; }
 .qr img, .qr canvas { border-radius: 8px; background: #fff; padding: 6px; }
 
-/* Galerie & Review */
+/* Archiv */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
-.card { background: var(--panel); border-radius: 12px; overflow: hidden; position: relative; }
+.card { background: var(--panel); border-radius: 12px; overflow: hidden; }
 .card img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; cursor: zoom-in; }
-.card .actions { display: flex; gap: 6px; padding: 8px; }
-.card .actions .btn { flex: 1; text-align: center; padding: 8px 6px; font-size: 0.85rem; }
 .badge {
   display: inline-block; background: var(--accent); color: #fff; border-radius: 999px;
   padding: 2px 10px; font-size: 0.85rem; margin-left: 8px;
-}
-.pin-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
-.pin-row input {
-  background: var(--panel2); border: 1px solid #443c5e; color: var(--text);
-  border-radius: 10px; padding: 10px 14px; font-size: 1rem; width: 140px;
 }
 
 /* Lightbox */

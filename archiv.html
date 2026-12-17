@@ -4,14 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>💾 Archiv – Fotobox</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header>
   <h1>💾 Archiv <span id="count" class="badge">0</span></h1>
   <div class="header-links">
     <a href="index.html" class="btn small">📸 Fotobox</a>
-    <a href="gallery.html" class="btn small">🖼️ Galerie</a>
   </div>
 </header>
 <main>
@@ -30,8 +29,7 @@
     <button class="btn" onclick="el('lightbox').classList.remove('open')">✖</button>
   </div>
 </div>
-<script src="config.js?v=6"></script>
-<script src="db.js?v=6"></script>
+<script src="db.js?v=7"></script>
 <script>
 const el = (id) => document.getElementById(id);
 let current = null;

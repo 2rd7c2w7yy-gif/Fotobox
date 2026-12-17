@@ -1,7 +1,1 @@
-# Niemals commiten: Zertifikate, PIN-Config, lokal gespeicherte Fotos, Logs
-cert.pem
-key.pem
-config.json
-inbox/
-logs/
 .DS_Store
