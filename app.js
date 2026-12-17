@@ -62,6 +62,9 @@ async function startCamera() {
     });
     video.srcObject = stream;
     await video.play();
+    // Selfie-Spiegel nur bei Frontkamera – Rückkamera zeigt reales Bild
+    video.classList.toggle("mirrored", facing === "user");
+    el("liveBadge").hidden = false;
     camOff.hidden = true;
     btnShoot.disabled = false;
   } catch (e) {
@@ -112,7 +115,10 @@ btnShoot.onclick = () => {
 /* ---------- 3er-Serie aufnehmen ---------- */
 async function runBurst() {
   burstBlobs = [];
+  const burstLabel = el("burstLabel");
+  burstLabel.hidden = false;
   for (let k = 0; k < BURST_COUNT; k++) {
+    burstLabel.textContent = `📸 ${k + 1}/${BURST_COUNT}`;
     const blob = await drawShot(k);
     if (blob) burstBlobs.push(blob);
     flashEl.hidden = false;
@@ -120,6 +126,7 @@ async function runBurst() {
     setTimeout(() => { flashEl.hidden = true; }, 100);
     if (k < BURST_COUNT - 1) await new Promise(r => setTimeout(r, BURST_GAP));
   }
+  burstLabel.hidden = true;
   previewGrid.innerHTML = "";
   burstBlobs.forEach(b => {
     const img = document.createElement("img");

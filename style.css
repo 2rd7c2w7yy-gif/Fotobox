@@ -43,10 +43,22 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
   position: relative; width: 100%; aspect-ratio: 4 / 3; background: #000;
   border-radius: 16px; overflow: hidden;
 }
-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+video { width: 100%; height: 100%; object-fit: cover; }
+video.mirrored { transform: scaleX(-1); }  /* Spiegel nur bei Frontkamera */
+.live-badge {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  background: rgba(198, 40, 40, 0.85); color: #fff; padding: 4px 12px;
+  border-radius: 999px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em;
+}
 .countdown {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-size: 7rem; font-weight: 800; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,0.6);
+  font-size: 5rem; font-weight: 800; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,0.7);
+  pointer-events: none;
+}
+.burst-label {
+  position: absolute; top: 10px; right: 12px; z-index: 2;
+  background: rgba(0, 0, 0, 0.55); color: #fff; padding: 6px 12px;
+  border-radius: 10px; font-size: 1rem; font-weight: 600;
 }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0.9; }
 .cam-off {
