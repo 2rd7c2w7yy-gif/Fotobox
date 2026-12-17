@@ -140,6 +140,7 @@ async function runBurst() {
         previewGrid.appendChild(img);
         previewWrap.hidden = false;
         uploadStatus.textContent = "";
+        btnShare.classList.add("pulse");  // 1 Tap genügt: „Zu ‚Fotos‘ hinzufügen“
       }
       busy = false;
     }, "image/jpeg", 0.92);
@@ -228,6 +229,7 @@ function stripFile() {
 async function shareStrip() {
   const files = stripFile();
   if (!files.length) return;
+  btnShare.classList.remove("pulse");
   uploadStatus.textContent = "";
   // WICHTIG: kein title/text mitgeben – sonst behandelt iOS die Datei als Dokument
   // und „Zu ‚Fotos‘ hinzufügen“ erscheint nicht im Share-Menü.
@@ -256,7 +258,7 @@ btnDownload.onclick = () => {
     a.click();
   });
 };
-btnRetake.onclick = () => { previewWrap.hidden = true; stripBlob = null; };
+btnRetake.onclick = () => { previewWrap.hidden = true; stripBlob = null; btnShare.classList.remove("pulse"); };
 btnKeep.onclick = async () => {
   if (!API) { shareStrip(); return; }
   previewWrap.hidden = true;
