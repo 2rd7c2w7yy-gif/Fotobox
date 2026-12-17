@@ -69,6 +69,7 @@ video.mirrored { transform: scaleX(-1); }  /* Spiegel nur bei Frontkamera */
 .preview-wrap { background: var(--panel); border-radius: 16px; padding: 14px; }
 .preview-grid { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .preview-thumb { width: 30%; min-width: 140px; border-radius: 10px; border: 2px solid var(--accent2); }
+.preview-thumb.strip { width: 100%; max-width: 640px; }
 .preview-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
 .upload-status { text-align: center; color: var(--accent2); min-height: 1.2em; }
 

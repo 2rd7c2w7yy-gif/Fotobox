@@ -48,10 +48,11 @@ auf iPhone/iPad/Mac aller Mitglieder. Kein Album, kein Kurzbefehl nötig.
 
 1. Fotobox auf dem Booth-iPhone/iPad öffnen: `https://<user>.github.io/<repo>/`
 2. **„Kamera aktivieren“** → Countdown wählen → **„📸 3er-Serie!“**
-3. Vorschau der 3 Fotos → **„📤 Ins Album teilen“**
+   (Live-Selfview: Du siehst dich während Countdown & Aufnahme gespiegelt auf dem Bildschirm)
+3. Vorschau des **Filmstreifens** (ein Bild mit allen 3 Fotos) → **„📤 Filmstreifen teilen“**
 4. Im iOS-Share-Menü: **„Zu ‚Fotos‘ hinzufügen“** (1 Tap, Standard-Aktion – die App teilt die
-   Dateien ohne Titel, damit iOS sie als Fotos erkennt und die Aktion anbietet)
-   → alle 3 Fotos landen in der Fotos-App des Booth-Geräts
+   Datei ohne Titel, damit iOS sie als Foto erkennt und die Aktion anbietet)
+   → der Filmstreifen landet in der Fotos-App des Booth-Geräts
 5. Von dort automatisch weiter: gemeinsame Mediathek (Variante A) oder
    Fotos-App → Foto → **„Zu Album hinzufügen“** → „Fotobox“ (Variante B).
    Hinweis: „Zu Album hinzufügen“ gibt es im Share-Menü nur innerhalb der Fotos-App,
@@ -61,7 +62,7 @@ auf iPhone/iPad/Mac aller Mitglieder. Kein Album, kein Kurzbefehl nötig.
 
 ## Funktionen
 
-- 📸 3er-Serie pro Auslöser (Countdown 3 s / 5 s / sofort), Front-/Rückkamera
+- 📸 3er-Serie pro Auslöser (Countdown 3 s / 5 s / sofort) – wird als **ein Filmstreifen-Bild** gespeichert (3 Felder + Lochstreifen); du siehst dich während der Aufnahme live im Selfie-Spiegel
 - 🎨 7 Filter (Normal, S/W, Sepia, Vintage, Cool, Warm, Kontrast) – reine Pixel-Berechnung, läuft in jedem Browser
 - 🖼️ 4 Rahmen (Party, Gold, Retro, Rosa) + wählbare Emoji-Sticker
 - 🔊 Countdown- & Auslöser-Töne (WebAudio), Blitz-Effekt

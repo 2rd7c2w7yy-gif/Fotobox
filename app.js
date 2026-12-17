@@ -1,13 +1,11 @@
-/* 🎉 Fotobox – Kamera, 3er-Serie, Filter, Teilen ins Album (serverlos) */
+/* 🎉 Fotobox – Kamera, Live-Selfview, 3er-Serie als Filmstreifen-Bild, Teilen */
 "use strict";
 
 // API-Basis (nur optionaler Server-Modus, siehe config.js)
 const API = (window.FOTOBOX && window.FOTOBOX.api) || "";
 
 const video = document.getElementById("video");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d", { willReadFrequently: true });
-
+const canvas = document.getElementById("canvas"); // nur Fallback/ zum Anstoßen
 const el = (id) => document.getElementById(id);
 const btnShoot = el("btnShoot"), btnCamera = el("btnCamera"), btnStartCam = el("btnStartCam");
 const selCountdown = el("selCountdown");
@@ -22,7 +20,7 @@ let currentFilter = "normal";
 let currentFrame = "none";
 let stickerSet = [];
 let busy = false;
-let burstBlobs = [];
+let stripBlob = null;   // das eine Filmstreifen-Bild
 
 const FILTERS = [
   ["normal", "Normal"], ["sw", "Schwarz-Weiß"], ["sepia", "Sepia"],
@@ -52,7 +50,7 @@ buildChips("stickers", STICKERS.map(s => [s, s]),
   v => stickerSet.includes(v),
   v => { stickerSet = stickerSet.includes(v) ? stickerSet.filter(s => s !== v) : [...stickerSet, v]; });
 
-/* ---------- Kamera ---------- */
+/* ---------- Kamera + Live-Selfview ---------- */
 async function startCamera() {
   try {
     if (stream) stream.getTracks().forEach(t => t.stop());
@@ -62,7 +60,7 @@ async function startCamera() {
     });
     video.srcObject = stream;
     await video.play();
-    // Selfie-Spiegel nur bei Frontkamera – Rückkamera zeigt reales Bild
+    // Selfie-Spiegel nur bei Frontkamera – während der Aufnahme sieht man sich selbst
     video.classList.toggle("mirrored", facing === "user");
     el("liveBadge").hidden = false;
     camOff.hidden = true;
@@ -112,109 +110,168 @@ btnShoot.onclick = () => {
   }, 1000);
 };
 
-/* ---------- 3er-Serie aufnehmen ---------- */
+/* ---------- 3er-Serie aufnehmen → ein Filmstreifen ---------- */
 async function runBurst() {
-  burstBlobs = [];
+  const shots = [];
   const burstLabel = el("burstLabel");
   burstLabel.hidden = false;
   for (let k = 0; k < BURST_COUNT; k++) {
-    burstLabel.textContent = `📸 ${k + 1}/${BURST_COUNT}`;
-    const blob = await drawShot(k);
-    if (blob) burstBlobs.push(blob);
+    burstLabel.textContent = `📸 ${k + 1}/${BURST_COUNT}`;   // Live-View bleibt sichtbar
+    const shot = drawShot(k);
+    if (shot) shots.push(shot);
     flashEl.hidden = false;
     beep(1500, 0.06);
     setTimeout(() => { flashEl.hidden = true; }, 100);
     if (k < BURST_COUNT - 1) await new Promise(r => setTimeout(r, BURST_GAP));
   }
   burstLabel.hidden = true;
-  previewGrid.innerHTML = "";
-  burstBlobs.forEach(b => {
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(b);
-    img.className = "preview-thumb";
-    previewGrid.appendChild(img);
-  });
-  previewWrap.hidden = false;
-  uploadStatus.textContent = "";
-  busy = false;
+
+  const strip = composeFilmstrip(shots);
+  stripBlob = null;
+  if (strip) {
+    strip.toBlob(b => {
+      if (b) {
+        stripBlob = b;
+        previewGrid.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(b);
+        img.className = "preview-thumb strip";
+        previewGrid.appendChild(img);
+        previewWrap.hidden = false;
+        uploadStatus.textContent = "";
+      }
+      busy = false;
+    }, "image/jpeg", 0.92);
+  } else {
+    busy = false;
+  }
 }
 
+/* Einzelbild aufnehmen (eigene Canvas, gespiegelt bei Frontkamera) */
 function drawShot(shotIndex) {
-  return new Promise((resolve) => {
-    const w = video.videoWidth, h = video.videoHeight;
-    if (!w || !h) { resolve(null); return; }
-    canvas.width = w; canvas.height = h;
-    ctx.save();
-    if (facing === "user") { ctx.translate(w, 0); ctx.scale(-1, 1); }
-    ctx.drawImage(video, 0, 0, w, h);
-    ctx.restore();
-    applyFilter();
-    applyFrame(w, h);
-    applyStickers(w, h, shotIndex);
-    canvas.toBlob(b => resolve(b), "image/jpeg", 0.92);
+  const w = video.videoWidth, h = video.videoHeight;
+  if (!w || !h) return null;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.save();
+  if (facing === "user") { x.translate(w, 0); x.scale(-1, 1); }
+  x.drawImage(video, 0, 0, w, h);
+  x.restore();
+  applyFilter(x, w, h);
+  applyFrame(x, w, h);
+  applyStickers(x, w, h, shotIndex);
+  return c;
+}
+
+/* ---------- Filmstreifen komponieren (ein einzelnes Bild) ---------- */
+function composeFilmstrip(shots) {
+  if (!shots.length) return null;
+  const panelH = 720;
+  const margin = 28, gap = 18, holeBand = 34;       // Lochstreifen oben/unten
+  const panels = shots.map(s => ({ img: s, pw: Math.round(panelH * s.width / s.height) }));
+  const totalW = panels.reduce((a, p) => a + p.pw, 0) + gap * (panels.length - 1) + 2 * margin;
+  const totalH = panelH + 2 * holeBand + 16;
+  const c = document.createElement("canvas");
+  c.width = totalW; c.height = totalH;
+  const x = c.getContext("2d");
+
+  // schwarzer Film
+  x.fillStyle = "#141118";
+  x.fillRect(0, 0, totalW, totalH);
+
+  // Lochstreifen (weiß)
+  x.fillStyle = "#f5f2ff";
+  const holeW = 20, holeH = 12, holeGap = 16;
+  for (let hx = margin; hx + holeW <= totalW - margin; hx += holeW + holeGap) {
+    roundRect(x, hx, 11, holeW, holeH, 3); x.fill();
+    roundRect(x, hx, totalH - 11 - holeH, holeW, holeH, 3); x.fill();
+  }
+
+  // Bildfelder
+  let px = margin;
+  const py = holeBand + 8;
+  panels.forEach(p => {
+    x.drawImage(p.img, px, py, p.pw, panelH);
+    x.strokeStyle = "#3a3344";
+    x.lineWidth = 2;
+    x.strokeRect(px + 1, py + 1, p.pw - 2, panelH - 2);
+    px += p.pw + gap;
   });
+
+  // Beschriftung
+  x.fillStyle = "#ffd23f";
+  x.font = `bold 22px -apple-system, sans-serif`;
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText("🎉 FOTOBOX · " + new Date().toLocaleDateString("de-DE"), totalW / 2, totalH - holeBand / 2 - 4);
+  return c;
 }
 
-/* ---------- Teilen / Download / optionaler Server-Upload ---------- */
-function burstFiles() {
-  const stamp = Date.now();
-  return burstBlobs.filter(Boolean).map((b, i) =>
-    new File([b], `fotobox-${stamp}-${i + 1}.jpg`, { type: "image/jpeg" }));
+function roundRect(x, rx, ry, rw, rh, r) {
+  x.beginPath();
+  x.moveTo(rx + r, ry);
+  x.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
+  x.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+  x.arcTo(rx, ry + rh, rx, ry, r);
+  x.arcTo(rx, ry, rx + rw, ry, r);
+  x.closePath();
 }
 
-async function shareToAlbum() {
-  const files = burstFiles();
+/* ---------- Teilen / Download / optionaler Server ---------- */
+function stripFile() {
+  return stripBlob
+    ? [new File([stripBlob], `fotobox-filmstreifen-${Date.now()}.jpg`, { type: "image/jpeg" })]
+    : [];
+}
+
+async function shareStrip() {
+  const files = stripFile();
   if (!files.length) return;
   uploadStatus.textContent = "";
-  // WICHTIG: kein title/text/url mitgeben – sonst behandelt iOS die Dateien
-  // als Dokument und „Zu ‚Fotos‘ hinzufügen“ erscheint nicht im Share-Menü.
+  // WICHTIG: kein title/text mitgeben – sonst behandelt iOS die Datei als Dokument
+  // und „Zu ‚Fotos‘ hinzufügen“ erscheint nicht im Share-Menü.
   if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
     try {
       await navigator.share({ files });
-      uploadStatus.textContent = "👍 Geteilt – im Share-Menü „Zu ‚Fotos‘ hinzufügen“ wählen (1 Tap, ohne Kurzbefehl).";
+      uploadStatus.textContent = "👍 Geteilt – im Share-Menü „Zu ‚Fotos‘ hinzufügen“ wählen (1 Tap).";
       return;
-    } catch (e) { if (e && e.name === "AbortError") return; /* sonst Fallback */ }
+    } catch (e) { if (e && e.name === "AbortError") return; }
   }
-  if (navigator.share && files.length === 1 && navigator.canShare({ files })) {
-    try { await navigator.share({ files }); return; } catch (e) { /* Fallback */ }
-  }
-  // Fallback: einzeln herunterladen
   files.forEach(f => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(f);
     a.download = f.name;
     a.click();
   });
-  uploadStatus.textContent = "⬇️ Als Dateien geladen – im Teilen-Dialog „Zu Album hinzufügen“ möglich.";
+  uploadStatus.textContent = "⬇️ Als Datei geladen.";
 }
 
-btnShare.onclick = shareToAlbum;
+btnShare.onclick = shareStrip;
 btnDownload.onclick = () => {
-  burstFiles().forEach(f => {
+  stripFile().forEach(f => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(f);
     a.download = f.name;
     a.click();
   });
 };
-btnRetake.onclick = () => { previewWrap.hidden = true; burstBlobs = []; };
+btnRetake.onclick = () => { previewWrap.hidden = true; stripBlob = null; };
 btnKeep.onclick = async () => {
-  if (!API) { shareToAlbum(); return; }  // ohne Server: direkt teilen
+  if (!API) { shareStrip(); return; }
   previewWrap.hidden = true;
-  const blobs = burstBlobs.filter(Boolean);
-  burstBlobs = [];
-  uploadStatus.textContent = "";
-  let ok = 0;
-  for (const b of blobs) { if (await upload(b)) ok++; }
-  uploadStatus.textContent = ok > 0
-    ? `✅ ${ok} Foto(s) auf dem Server – Freigabe in der Review-Ansicht.`
-    : "⚠️ Upload fehlgeschlagen";
+  const blob = stripBlob;
+  stripBlob = null;
+  if (blob && await upload(blob)) {
+    uploadStatus.textContent = "✅ Filmstreifen auf dem Server – Freigabe in der Review-Ansicht.";
+  } else {
+    uploadStatus.textContent = "⚠️ Upload fehlgeschlagen";
+  }
 };
 
-/* ---------- Filter ---------- */
-function applyFilter() {
+/* ---------- Filter (Pixel, läuft in jedem Browser) ---------- */
+function applyFilter(x, w, h) {
   if (currentFilter === "normal") return;
-  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const img = x.getImageData(0, 0, w, h);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i + 1], b = d[i + 2];
@@ -231,11 +288,11 @@ function applyFilter() {
     d[i + 1] = Math.min(255, Math.max(0, ng));
     d[i + 2] = Math.min(255, Math.max(0, nb));
   }
-  ctx.putImageData(img, 0, 0);
+  x.putImageData(img, 0, 0);
 }
 
 /* ---------- Rahmen ---------- */
-function applyFrame(w, h) {
+function applyFrame(x, w, h) {
   const pad = Math.round(w * 0.035);
   const styles = {
     party: { c1: "#ff2d78", c2: "#ffd23f", text: "🎉 PARTY! 🎉", tc: "#ffffff" },
@@ -245,30 +302,30 @@ function applyFrame(w, h) {
   };
   if (currentFrame === "none" || !styles[currentFrame]) return;
   const s = styles[currentFrame];
-  ctx.fillStyle = s.c1; ctx.fillRect(0, 0, w, pad); ctx.fillRect(0, h - pad, w, pad);
-  ctx.fillRect(0, 0, pad, h); ctx.fillRect(w - pad, 0, pad, h);
-  ctx.fillStyle = s.c2; ctx.fillRect(pad, pad, w - 2 * pad, 4); ctx.fillRect(pad, h - pad - 4, w - 2 * pad, 4);
-  ctx.fillStyle = s.tc;
-  ctx.font = `bold ${Math.round(pad * 0.55)}px sans-serif`;
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(s.text, w / 2, pad / 2);
-  ctx.fillText(s.text, w / 2, h - pad / 2);
+  x.fillStyle = s.c1; x.fillRect(0, 0, w, pad); x.fillRect(0, h - pad, w, pad);
+  x.fillRect(0, 0, pad, h); x.fillRect(w - pad, 0, pad, h);
+  x.fillStyle = s.c2; x.fillRect(pad, pad, w - 2 * pad, 4); x.fillRect(pad, h - pad - 4, w - 2 * pad, 4);
+  x.fillStyle = s.tc;
+  x.font = `bold ${Math.round(pad * 0.55)}px sans-serif`;
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(s.text, w / 2, pad / 2);
+  x.fillText(s.text, w / 2, h - pad / 2);
 }
 
 /* ---------- Sticker ---------- */
-function applyStickers(w, h, shotIndex = 0) {
+function applyStickers(x, w, h, shotIndex = 0) {
   if (!stickerSet.length) return;
   const size = Math.round(w * 0.09);
-  ctx.font = `${size}px sans-serif`;
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  x.font = `${size}px sans-serif`;
+  x.textAlign = "center"; x.textBaseline = "middle";
   const spots = [
     [0.15, 0.18], [0.85, 0.18], [0.15, 0.82], [0.85, 0.82], [0.5, 0.12],
     [0.5, 0.88], [0.08, 0.5], [0.92, 0.5], [0.3, 0.85], [0.7, 0.85]
   ];
   const jitter = (shotIndex * 0.03) % 0.06;
   stickerSet.forEach((s, i) => {
-    const [x, y] = spots[i % spots.length];
-    ctx.fillText(s, w * ((x + jitter) % 1), h * ((y + jitter) % 1));
+    const [sx, sy] = spots[i % spots.length];
+    x.fillText(s, w * ((sx + jitter) % 1), h * ((sy + jitter) % 1));
   });
 }
 
@@ -292,19 +349,18 @@ async function upload(blob) {
 async function loadInfo() {
   const galleryUrl = location.origin + "/gallery.html";
   el("galleryUrl").textContent = galleryUrl;
-  // Optionaler oeffentlicher Album-Link (config.js -> albumUrl)
+  if (window.QRCode) {
+    el("qr").innerHTML = "";
+    new QRCode(el("qr"), { text: galleryUrl, width: 140, height: 140 });
+  }
   if (window.FOTOBOX && window.FOTOBOX.albumUrl) {
     el("albumLinkRow").hidden = false;
     el("albumLinkBtn").href = window.FOTOBOX.albumUrl;
     el("albumUrlText").textContent = window.FOTOBOX.albumUrl;
   }
-  if (window.QRCode) {
-    el("qr").innerHTML = "";
-    new QRCode(el("qr"), { text: galleryUrl, width: 140, height: 140 });
-  }
   if (!API) {
     el("statusDot").className = "dot on";
-    el("statusText").textContent = "GitHub-Pages-Modus – Fotos per „Teilen“ ins Album (kein Server nötig)";
+    el("statusText").textContent = "GitHub-Pages-Modus – Filmstreifen per „Teilen“ in die Fotos-App (kein Server nötig)";
     btnKeep.hidden = true;
     return;
   }
