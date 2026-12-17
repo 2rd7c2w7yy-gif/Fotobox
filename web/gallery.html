@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖼️ Fotobox – Galerie</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🖼️ Fotobox-Galerie <span id="count" class="badge">0</span></h1>
+  <div class="header-links">
+    <a href="index.html" class="btn small">📸 Fotobox</a>
+  </div>
+</header>
+<main>
+  <p class="muted">Alle freigegebenen Fotos – erscheinen auch automatisch im geteilten Album <strong id="albumName">„…“</strong> auf allen eingeladenen Geräten. Aktualisiert sich alle 3 Sekunden.</p>
+  <div id="grid" class="grid"></div>
+  <p id="empty" class="muted">Noch keine freigegebenen Fotos. 🎈</p>
+</main>
+<div id="lightbox" class="lightbox">
+  <img id="lightboxImg" alt="Foto groß">
+  <div><a id="lightboxDl" class="btn small" download>⬇️ Laden</a>
+  <button class="btn small" onclick="el('lightbox').classList.remove('open')">✖ Schließen</button></div>
+</div>
+<script src="config.js"></script>
+<script>
+const el = (id) => document.getElementById(id);
+const API = (window.FOTOBOX && window.FOTOBOX.api) || "";
+if (!API) {
+  el("empty").textContent = "Live-Galerie nur mit optionalem Server: API-Adresse in config.js eintragen (server.py auf einem Gerät im WLAN). Ohne Server: Fotos landen per „Teilen“ direkt im geteilten iCloud-Album.";
+}
+async function load() {
+  if (!API) return;
+  try {
+    const [photos, cfg] = await Promise.all([
+      fetch(API + "/api/photos?state=approved").then(r => r.json()),
+      fetch(API + "/api/config").then(r => r.json())
+    ]);
+    el("albumName").textContent = "„" + cfg.album + "“";
+    el("count").textContent = photos.length;
+    el("empty").style.display = photos.length ? "none" : "block";
+    const grid = el("grid");
+    grid.innerHTML = "";
+    photos.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = '<img loading="lazy" src="' + p.url + '">';
+      card.querySelector("img").onclick = () => {
+        el("lightboxImg").src = p.url;
+        el("lightboxDl").href = p.url;
+        el("lightboxDl").download = p.name;
+        el("lightbox").classList.add("open");
+      };
+      grid.appendChild(card);
+    });
+  } catch (e) { /* Server kurz nicht erreichbar */ }
+}
+el("lightbox").onclick = (e) => { if (e.target === el("lightbox")) el("lightbox").classList.remove("open"); };
+load();
+setInterval(load, 3000);
+</script>
+</body>
+</html>

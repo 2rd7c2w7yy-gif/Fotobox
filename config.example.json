@@ -1,0 +1,7 @@
+{
+  "host": "0.0.0.0",
+  "port": 8080,
+  "album": "Fotobox",
+  "pin": "1234",
+  "import_to_photos": false
+}
