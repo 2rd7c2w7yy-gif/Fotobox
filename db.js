@@ -35,5 +35,14 @@ window.FotoDB = {
       tx.oncomplete = res;
       tx.onerror = () => rej(tx.error);
     });
+  },
+  async clear() {
+    const db = await this._open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction("streifen", "readwrite");
+      tx.objectStore("streifen").clear();
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
   }
 };

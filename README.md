@@ -15,7 +15,7 @@ synct es automatisch auf alle Geräte).
 index.html    Fotobox: Live-Kamera, Countdown, 3er-Serie, Filmstreifen, Teilen
 app.js        Logik (Kamera, Filmstreifen-Komposition, IndexedDB-Save, Share)
 db.js         IndexedDB-Helper – lokaler Zwischenspeicher auf dem Gerät
-Archiv       Ansicht in index.html: alle Filmstreifen lokal (IndexedDB, reload-sicher) – blättern, teilen, löschen, Download
+Archiv       Ansicht in index.html: alle Filmstreifen lokal (IndexedDB, reload-sicher) – blättern, teilen, löschen, Download, „Alle in Foto-App verschieben“
 config.js     optional: albumUrl (öffentlicher Link des geteilten iCloud-Albums)
 .github/workflows/pages.yml   Auto-Deploy auf GitHub Pages bei Push auf main
 ```

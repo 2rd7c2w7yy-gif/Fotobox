@@ -225,6 +225,7 @@ async function renderArchiv() {
   let items = [];
   try { items = await FotoDB.all(); } catch (e) { /* Privatmodus */ }
   el("empty").style.display = items.length ? "none" : "block";
+  el("archivActions").hidden = !items.length;
   const grid = el("grid");
   grid.innerHTML = "";
   items.forEach(entry => {
@@ -264,6 +265,27 @@ el("lbDel").onclick = async () => {
     try { await FotoDB.del(currentEntry.id); } catch (e) {}
     el("lightbox").classList.remove("open");
     renderArchiv();
+  }
+};
+
+/* Alle Filmstreifen auf einmal in die Fotos-App, dann Archiv leeren */
+el("btnMoveAll").onclick = async () => {
+  let items = [];
+  try { items = await FotoDB.all(); } catch (e) { /* ignore */ }
+  if (!items.length) return;
+  if (!confirm(`${items.length} Filmstreifen in die Fotos-App verschieben?\nDanach werden sie aus dem Archiv gelöscht.`)) return;
+  const files = items.map(fileOf);
+  try {
+    if (!(navigator.share && navigator.canShare && navigator.canShare({ files }))) {
+      throw new Error("share-not-possible");
+    }
+    await navigator.share({ files });  // Abbruch → AbortError → nichts löschen
+    await FotoDB.clear();
+    renderArchiv();
+    alert("✅ In der Fotos-App – Archiv geleert.");
+  } catch (e) {
+    if (e && e.name === "AbortError") return;  // abgebrochen: Archiv bleibt
+    alert("Teilen aller auf einmal nicht möglich – bitte einzeln über das Menü verschieben.");
   }
 };
 
