@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✅ Fotobox – Freigeben</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>✅ Freigeben <span id="count" class="badge">0</span></h1>
+  <div class="header-links">
+    <a href="gallery.html" target="_blank" class="btn small">🖼️ Galerie</a>
+  </div>
+</header>
+<main>
+  <div id="pinRow" class="pin-row" hidden>
+    <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+    <button id="pinBtn" class="btn">Anmelden</button>
+  </div>
+  <p class="muted">Jede 3er-Serie landet hier zuerst. <strong>✅ Freigeben</strong> importiert das Foto automatisch in das geteilte Album
+     <strong id="albumName">„…“</strong> (iCloud-Sync auf alle Gäste-Geräte). 🗑 löscht es. Aktualisiert sich alle 3 Sekunden.</p>
+  <div id="grid" class="grid"></div>
+  <p id="empty" class="muted">Alles freigegeben – nichts in Prüfung. 🎉</p>
+</main>
+<script src="config.js"></script>
+<script>
+const el = (id) => document.getElementById(id);
+const API = (window.FOTOBOX && window.FOTOBOX.api) || "";
+let pin = sessionStorage.getItem("fotobox-pin") || "";
+let pinRequired = true;
+if (!API) {
+  el("empty").textContent = "Review nur mit optionalem Server: API-Adresse in config.js eintragen. Ohne Server werden Fotos direkt per „Teilen“ ins Album gelegt – nicht genehme einfach nicht teilen.";
+}
+
+async function api(path, opts = {}) {
+  opts.headers = Object.assign({}, opts.headers, { "X-PIN": pin });
+  const res = await fetch(API + path, opts);
+  if (res.status === 403) { pinRequired = true; el("pinRow").hidden = false; throw new Error("PIN nötig"); }
+  return res.json();
+}
+
+el("pinBtn").onclick = () => {
+  pin = el("pin").value.trim();
+  sessionStorage.setItem("fotobox-pin", pin);
+  el("pinRow").hidden = true;
+  load();
+};
+el("pin").addEventListener("keydown", e => { if (e.key === "Enter") el("pinBtn").click(); });
+
+async function load() {
+  try {
+    if (!API) return;
+    const [photos, cfg] = await Promise.all([
+      api("/api/photos?state=pending"),
+      fetch(API + "/api/config").then(r => r.json())
+    ]);
+    pinRequired = cfg.pinRequired;
+    el("pinRow").hidden = !pinRequired || !!pin;
+    el("albumName").textContent = "„" + cfg.album + "“";
+    el("count").textContent = photos.length;
+    el("empty").style.display = photos.length ? "none" : "block";
+    const grid = el("grid");
+    grid.innerHTML = "";
+    photos.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML =
+        '<img loading="lazy" src="' + p.url + '">' +
+        '<div class="actions">' +
+        '<button class="btn ok">✅ Album</button>' +
+        '<button class="btn danger">🗑 Löschen</button>' +
+        '</div>';
+      const [ok, del] = card.querySelectorAll("button");
+      ok.onclick = async () => {
+        ok.disabled = true; ok.textContent = "⏳ …";
+        await api("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: p.name }) });
+        load();
+      };
+      del.onclick = async () => {
+        if (!confirm("Foto wirklich löschen?")) return;
+        await api("/api/reject", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: p.name }) });
+        load();
+      };
+      grid.appendChild(card);
+    });
+  } catch (e) { if (String(e.message).includes("PIN")) { el("pinRow").hidden = false; } }
+}
+load();
+setInterval(load, 3000);
+</script>
+</body>
+</html>

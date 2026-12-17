@@ -70,7 +70,7 @@ cp config.example.json config.json   # PIN anpassen
 ./start.sh                           # http://<gerät-ip>:8080
 ```
 
-Dann in `web/config.js` die API eintragen, z. B. `window.FOTOBOX = { api: "http://192.168.1.50:8080" };`
+Dann in `config.js` die API eintragen, z. B. `window.FOTOBOX = { api: "http://192.168.1.50:8080" };`
 und neu deployen. `review.html` (PIN-geschützt) und `gallery.html` greifen dann auf
 diesen Server zu (CORS ist serverseitig freigeschaltet). Fotos landen dann zur
 Prüfung auf dem Server; von dort aus manuell per Teilen ins Album.
@@ -81,14 +81,14 @@ dienen soll. Der automatische Import in ein lokales Fotos-Album
 ## Repo-Struktur
 
 ```
-web/                  Statische Webapp (GitHub Pages, Pfad im Workflow: web/)
-  index.html          Fotobox (Kamera, 3er-Serie, Filter, Teilen)
-  gallery.html        Live-Galerie (nur mit optionalem Server)
-  review.html         Review/Freigabe (nur mit optionalem Server, PIN)
-  config.js           API-Basis für optionalen Server (leer = nur Teilen)
+index.html            Fotobox (Kamera, 3er-Serie, Filter, Teilen) – liegt im Repo-Root,
+app.js, style.css     damit GitHub Pages die App direkt unter https://<user>.github.io/<repo>/ ausliefert
+gallery.html          Live-Galerie (nur mit optionalem Server)
+review.html           Review/Freigabe (nur mit optionalem Server, PIN)
+config.js             API-Basis für optionalen Server (leer = nur Teilen)
 server.py             Optionaler Galerie-Server (jede Python-3-Maschine)
 start.sh, make-cert.sh, config.example.json
-.github/workflows/pages.yml   Auto-Deploy auf GitHub Pages
+.github/workflows/pages.yml   Auto-Deploy auf GitHub Pages (Root)
 ```
 
 ## Dateien, die nie im Repo landen (`.gitignore`)

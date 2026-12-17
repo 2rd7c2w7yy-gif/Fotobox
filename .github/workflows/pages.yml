@@ -27,10 +27,10 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Statische App (web/) als Pages-Artefakt hochladen
+      - name: Statische App (Repo-Root) als Pages-Artefakt hochladen
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "web"
+          path: "."
       - name: Auf GitHub Pages deployen
         id: deployment
         uses: actions/deploy-pages@v4

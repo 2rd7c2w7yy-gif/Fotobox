@@ -18,7 +18,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-WEB = os.path.join(BASE, "web")
+WEB = BASE  # Webapp liegt im Repo-Root (GitHub Pages deployt ebenfalls das Root)
+STATIC_EXT = (".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".svg", ".ico", ".webmanifest")
 INBOX = os.path.join(BASE, "inbox")
 PENDING = os.path.join(INBOX, "pending")
 APPROVED = os.path.join(INBOX, "approved")
@@ -169,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send_file(fp)
             return self._json({"error": "not found"}, 404)
 
-        # statische Dateien
+        # statische Dateien – nur erlaubte Endungen (config.json, cert.pem, server.py etc. bleiben privat)
         if p == "/":
             p = "/index.html"
         elif p == "/gallery":
@@ -177,7 +178,8 @@ class Handler(BaseHTTPRequestHandler):
         elif p == "/review":
             p = "/review.html"
         fp = os.path.normpath(os.path.join(WEB, p.lstrip("/")))
-        if fp.startswith(WEB) and os.path.isfile(fp):
+        if (fp.startswith(WEB) and os.path.isfile(fp)
+                and fp.lower().endswith(STATIC_EXT) and "/." not in p):
             return self._send_file(fp)
         self._json({"error": "not found"}, 404)
 

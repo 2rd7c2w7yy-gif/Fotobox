@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>🎉 Fotobox</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🎉 Fotobox</h1>
+  <div class="header-links">
+    <a href="gallery.html" class="btn small">🖼️ Galerie</a>
+    <a href="review.html" class="btn small">✅ Review</a>
+  </div>
+</header>
+
+<main>
+  <!-- Live-Kamera -->
+  <section class="stage">
+    <div class="video-wrap" id="videoWrap">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="canvas" hidden></canvas>
+      <div id="countdown" class="countdown" hidden>3</div>
+      <div id="flash" class="flash" hidden></div>
+      <div id="camOff" class="cam-off">
+        <p>📷 Kamera starten</p>
+        <button id="btnStartCam" class="btn big">Kamera aktivieren</button>
+        <p class="muted small">Läuft auf GitHub Pages (HTTPS) – Kamera geht direkt im Safari auf iPhone/iPad.</p>
+      </div>
+    </div>
+
+    <!-- Vorschau der 3er-Serie -->
+    <div id="previewWrap" class="preview-wrap" hidden>
+      <div id="previewGrid" class="preview-grid"></div>
+      <div class="preview-actions">
+        <button id="btnShare" class="btn primary">📤 Ins Album teilen</button>
+        <button id="btnRetake" class="btn">🔁 Nochmal</button>
+        <button id="btnKeep" class="btn" hidden>💾 Server</button>
+        <button id="btnDownload" class="btn">⬇️ Download</button>
+      </div>
+      <p id="uploadStatus" class="upload-status"></p>
+    </div>
+  </section>
+
+  <!-- Bedienung -->
+  <section class="controls">
+    <div class="row">
+      <button id="btnCamera" class="btn" title="Kamera wechseln">🔄 Kamera</button>
+      <select id="selCountdown" class="btn" title="Countdown">
+        <option value="3">⏱️ 3 Sekunden</option>
+        <option value="5">⏱️ 5 Sekunden</option>
+        <option value="0">⚡ Sofort</option>
+      </select>
+      <button id="btnShoot" class="btn shoot" disabled>📸 3er-Serie!</button>
+    </div>
+
+    <div class="row">
+      <span class="label">Filter:</span>
+      <div id="filters" class="chips"></div>
+    </div>
+
+    <div class="row">
+      <span class="label">Rahmen:</span>
+      <div id="frames" class="chips"></div>
+    </div>
+
+    <div class="row">
+      <span class="label">Sticker:</span>
+      <div id="stickers" class="chips"></div>
+    </div>
+  </section>
+
+  <!-- Info -->
+  <section class="info">
+    <h2>📲 So landet's im geteilten Album</h2>
+    <p>1. <strong>📸 3er-Serie</strong> machen → Vorschau erscheint<br>
+       2. <strong>„📤 Ins Album teilen“</strong> tippen<br>
+       3. Im iOS-Share-Menü <strong>„Zu Album hinzufügen“</strong> (oder deinen Shortcut <em>„Fotobox“</em>) wählen
+          → geteiltes Album <strong id="albumName">„Fotobox“</strong><br>
+       4. Fertig – erscheint per iCloud auf allen iPhones, iPads &amp; Macs der eingeladenen Gäste. 🎉</p>
+    <p>Optionale Live-Galerie (nur mit Server, siehe <code>config.js</code>): <code id="galleryUrl">…</code></p>
+    <div id="qr" class="qr"></div>
+  </section>
+</main>
+
+<footer>
+  <span id="statusDot" class="dot off"></span> <span id="statusText">GitHub-Pages-Modus – Teilen statt Server</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
