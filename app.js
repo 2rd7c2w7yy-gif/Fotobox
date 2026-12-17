@@ -64,6 +64,7 @@ async function startCamera() {
     video.classList.toggle("mirrored", facing === "user");
     el("liveBadge").hidden = false;
     camOff.hidden = true;
+    camOff.style.display = "none";  // doppelt hält besser (Cache-sicher)
     btnShoot.disabled = false;
   } catch (e) {
     camOff.querySelector("p").textContent = "⚠️ Kamera nicht verfügbar: " + e.message;
