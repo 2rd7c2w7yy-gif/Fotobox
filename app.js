@@ -32,7 +32,6 @@ function showView(name) {
 }
 btnViewArchiv.onclick = () => showView(archivView.hidden ? "archiv" : "booth");
 el("archivCount").onclick = (e) => { e.preventDefault(); showView("archiv"); };
-el("linkArchiv").onclick = (e) => { e.preventDefault(); showView("archiv"); };
 
 /* ---------- Kamera + Live-Selfview ---------- */
 async function startCamera() {
@@ -298,16 +297,17 @@ async function shareStrip() {
 btnShare.onclick = shareStrip;
 btnRetake.onclick = () => { previewWrap.hidden = true; stripBlob = null; btnShare.classList.remove("pulse"); };
 
-/* ---------- Album-Link + QR (optional via config.js) ---------- */
+/* ---------- Album-Link + QR (nur wenn albumUrl konfiguriert) ---------- */
 function loadInfo() {
-  const url = (window.FOTOBOX && window.FOTOBOX.albumUrl) || location.origin + "/";
-  if (window.FOTOBOX && window.FOTOBOX.albumUrl) {
+  const albumUrl = window.FOTOBOX && window.FOTOBOX.albumUrl;
+  if (albumUrl) {
     el("albumLinkRow").hidden = false;
-    el("albumLinkBtn").href = url;
-  }
-  if (window.QRCode) {
-    el("qr").innerHTML = "";
-    new QRCode(el("qr"), { text: url, width: 140, height: 140 });
+    el("albumLinkBtn").href = albumUrl;
+    if (window.QRCode) {
+      el("qr").hidden = false;
+      el("qr").innerHTML = "";
+      new QRCode(el("qr"), { text: albumUrl, width: 140, height: 140 });
+    }
   }
 }
 loadInfo();
