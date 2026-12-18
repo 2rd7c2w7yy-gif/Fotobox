@@ -8,7 +8,7 @@ const btnShoot = el("btnShoot"), btnCamera = el("btnCamera"), btnStartCam = el("
 const camToggle = el("camToggle");
 const countdownEl = el("countdown"), flashEl = el("flash"), camOff = el("camOff");
 const previewWrap = el("previewWrap"), previewGrid = el("previewGrid");
-const btnRetake = el("btnRetake"), btnDone = el("btnDone");
+const btnDiscard = el("btnDiscard"), btnDone = el("btnDone");
 const uploadStatus = el("uploadStatus");
 const boothView = el("boothView"), archivView = el("archivView");
 const btnViewArchiv = el("btnViewArchiv");
@@ -17,6 +17,7 @@ let stream = null;
 let facing = "user";
 let busy = false;
 let stripBlob = null;
+let lastStripId = null;  // Archiv-ID des zuletzt aufgenommenen Streifens
 
 const BURST_COUNT = 3;
 const BURST_GAP = 3000;   // 3 Sekunden zwischen den Aufnahmen
@@ -144,7 +145,7 @@ async function runBurst() {
     strip.toBlob(async b => {
       if (b) {
         stripBlob = b;
-        await saveLocal(b);   // dauerhaft lokal (IndexedDB)
+        lastStripId = await saveLocal(b);   // dauerhaft lokal (IndexedDB)
         previewGrid.innerHTML = "";
         const img = document.createElement("img");
         img.src = URL.createObjectURL(b);
@@ -198,11 +199,13 @@ function composeFilmstrip(shots) {
 /* ---------- lokales Archiv (IndexedDB, reload-sicher) ---------- */
 async function saveLocal(blob) {
   try {
-    await FotoDB.save(blob);
+    const id = await FotoDB.save(blob);
     updateArchivCount();
     renderStrip();
+    return id;
   } catch (e) {
-    uploadStatus.textContent = "⚠️ lokal speichern fehlgeschlagen (Privatmodus?) – Teilen nutzen.";
+    uploadStatus.textContent = "⚠️ lokal speichern fehlgeschlagen (Privatmodus?).";
+    return null;
   }
 }
 async function updateArchivCount() {
@@ -364,8 +367,17 @@ el("btnMoveAll").onclick = async () => {
 };
 
 /* ---------- Vorschau: kein Teilen in der Hauptansicht ---------- */
-btnDone.onclick = () => { previewWrap.hidden = true; stripBlob = null; };
-btnRetake.onclick = () => { previewWrap.hidden = true; stripBlob = null; };
+btnDone.onclick = () => { previewWrap.hidden = true; stripBlob = null; lastStripId = null; };
+btnDiscard.onclick = async () => {
+  // „Verwerfen“: zuletzt aufgenommenen Streifen aus dem Archiv löschen
+  if (lastStripId) {
+    try { await FotoDB.del(lastStripId); } catch (e) {}
+    renderStrip();
+  }
+  previewWrap.hidden = true;
+  stripBlob = null;
+  lastStripId = null;
+};
 
 /* ---------- Album-Link + QR (nur wenn albumUrl konfiguriert) ---------- */
 function loadInfo() {

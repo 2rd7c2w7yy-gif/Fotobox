@@ -10,12 +10,13 @@ window.FotoDB = {
       r.onerror = () => rej(r.error);
     });
   },
-  async save(blob) {
+  async save(blob, id) {
+    const key = id || Date.now();
     const db = await this._open();
     return new Promise((res, rej) => {
       const tx = db.transaction("streifen", "readwrite");
-      tx.objectStore("streifen").put({ id: Date.now(), blob });
-      tx.oncomplete = res;
+      tx.objectStore("streifen").put({ id: key, blob });
+      tx.oncomplete = () => res(key);
       tx.onerror = () => rej(tx.error);
     });
   },
