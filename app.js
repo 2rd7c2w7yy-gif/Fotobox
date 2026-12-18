@@ -20,7 +20,7 @@ let stripBlob = null;
 
 const BURST_COUNT = 3;
 const BURST_GAP = 3000;   // 3 Sekunden zwischen den Aufnahmen
-const COUNTDOWN = 3;      // Sekunden vor der ersten Aufnahme
+const COUNTDOWN = 5;      // Sekunden vor der ersten Aufnahme
 
 /* ---------- Ansichten umschalten (Kamera-Stream bleibt aktiv!) ---------- */
 function showView(name) {
