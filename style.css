@@ -43,7 +43,32 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .btn.shoot:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn.danger { background: #c62828; border-color: #c62828; color: #fff; }
 
-.stage { display: flex; flex-direction: column; gap: 12px; }
+.stage { display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0; }
+
+/* Layout: Hochformat = Streifen unten, Querformat = Streifen links */
+.layout { display: flex; flex-direction: column; gap: 12px; }
+.layout .strip { order: 2; }
+@media (orientation: landscape) {
+  .layout { flex-direction: row; }
+  .layout .strip { order: 0; }
+}
+
+/* Archiv-Streifen in der Hauptansicht: nur ansehen/vergrößern/löschen */
+.strip {
+  display: flex; gap: 8px; background: var(--panel); border-radius: 12px; padding: 8px;
+  overflow-x: auto; overflow-y: hidden;
+}
+.sthumb { position: relative; flex: 0 0 auto; }
+.sthumb img { height: 88px; border-radius: 6px; display: block; cursor: zoom-in; }
+.sthumb .del {
+  position: absolute; top: 2px; right: 2px; border: none; cursor: pointer;
+  background: rgba(198, 40, 40, 0.9); color: #fff; border-radius: 6px;
+  font-size: 12px; padding: 2px 6px; line-height: 1.4;
+}
+@media (orientation: landscape) {
+  .strip { flex-direction: column; width: 118px; overflow-y: auto; overflow-x: hidden; }
+  .sthumb img { width: 100px; height: auto; }
+}
 .video-wrap {
   position: relative; width: 100%; aspect-ratio: 4 / 3; background: #000;
   border-radius: 16px; overflow: hidden;

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>🎉 Fotobox</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header>
@@ -17,7 +17,9 @@
 <main>
   <!-- Ansicht 1: Booth -->
   <section id="boothView">
-    <div class="stage">
+    <div class="layout">
+      <aside id="strip" class="strip" hidden></aside>
+      <div class="stage">
       <div class="video-wrap">
         <video id="video" autoplay playsinline muted></video>
         <div id="liveBadge" class="live-badge" hidden>● LIVE</div>
@@ -47,6 +49,7 @@
           <button id="btnRetake" class="btn">🔁 Nochmal</button>
         </div>
         <p id="uploadStatus" class="upload-status"></p>
+      </div>
       </div>
     </div>
 
@@ -84,8 +87,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=12"></script>
-<script src="db.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="db.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

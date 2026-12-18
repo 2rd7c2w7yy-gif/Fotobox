@@ -159,48 +159,26 @@ function drawShot() {
   return c;
 }
 
-/* ---------- Filmstreifen (ein Bild mit 3 Feldern) ---------- */
+/* ---------- Filmstreifen: 3 Bilder, nur schmaler weißer Rand ---------- */
 function composeFilmstrip(shots) {
   if (!shots.length) return null;
   const panelH = 720;
-  const margin = 28, gap = 18, holeBand = 34;
+  const rand = 12;   // schmaler weißer Rand
+  const gap = 12;
   const panels = shots.map(s => ({ img: s, pw: Math.round(panelH * s.width / s.height) }));
-  const totalW = panels.reduce((a, p) => a + p.pw, 0) + gap * (panels.length - 1) + 2 * margin;
-  const totalH = panelH + 2 * holeBand + 16;
+  const totalW = panels.reduce((a, p) => a + p.pw, 0) + gap * (panels.length - 1) + 2 * rand;
+  const totalH = panelH + 2 * rand;
   const c = document.createElement("canvas");
   c.width = totalW; c.height = totalH;
   const x = c.getContext("2d");
-  x.fillStyle = "#141118";
+  x.fillStyle = "#ffffff";
   x.fillRect(0, 0, totalW, totalH);
-  x.fillStyle = "#f5f2ff";
-  const holeW = 20, holeH = 12, holeGap = 16;
-  for (let hx = margin; hx + holeW <= totalW - margin; hx += holeW + holeGap) {
-    roundRect(x, hx, 11, holeW, holeH, 3); x.fill();
-    roundRect(x, hx, totalH - 11 - holeH, holeW, holeH, 3); x.fill();
-  }
-  let px = margin;
-  const py = holeBand + 8;
+  let px = rand;
   panels.forEach(p => {
-    x.drawImage(p.img, px, py, p.pw, panelH);
-    x.strokeStyle = "#3a3344"; x.lineWidth = 2;
-    x.strokeRect(px + 1, py + 1, p.pw - 2, panelH - 2);
+    x.drawImage(p.img, px, rand, p.pw, panelH);
     px += p.pw + gap;
   });
-  x.fillStyle = "#ffd23f";
-  x.font = "bold 22px -apple-system, sans-serif";
-  x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText("🎉 FOTOBOX · " + new Date().toLocaleDateString("de-DE"), totalW / 2, totalH - holeBand / 2 - 4);
   return c;
-}
-
-function roundRect(x, rx, ry, rw, rh, r) {
-  x.beginPath();
-  x.moveTo(rx + r, ry);
-  x.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
-  x.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
-  x.arcTo(rx, ry + rh, rx, ry, r);
-  x.arcTo(rx, ry, rx + rw, ry, r);
-  x.closePath();
 }
 
 /* ---------- lokales Archiv (IndexedDB, reload-sicher) ---------- */
@@ -208,6 +186,7 @@ async function saveLocal(blob) {
   try {
     await FotoDB.save(blob);
     updateArchivCount();
+    renderStrip();
   } catch (e) {
     uploadStatus.textContent = "⚠️ lokal speichern fehlgeschlagen (Privatmodus?) – Teilen nutzen.";
   }
@@ -217,6 +196,37 @@ async function updateArchivCount() {
     const items = await FotoDB.all();
     el("archivCount").textContent = "💾 Archiv: " + items.length;
   } catch (e) { /* Zähler optional */ }
+}
+
+/* ---------- Streifen in der Hauptansicht (nur ansehen/vergrößern/löschen) ---------- */
+async function renderStrip() {
+  let items = [];
+  try { items = await FotoDB.all(); } catch (e) { /* Privatmodus */ }
+  const strip = el("strip");
+  strip.hidden = !items.length;
+  strip.innerHTML = "";
+  items.forEach(entry => {
+    const d = document.createElement("div");
+    d.className = "sthumb";
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(entry.blob);
+    img.alt = "Filmstreifen";
+    img.onclick = () => openLb(entry, true);
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "🗑";
+    del.title = "Löschen";
+    del.onclick = async (e) => {
+      e.stopPropagation();
+      if (!confirm("Filmstreifen löschen?")) return;
+      try { await FotoDB.del(entry.id); } catch (err) {}
+      renderStrip();
+      if (!archivView.hidden) renderArchiv();
+    };
+    d.appendChild(img);
+    d.appendChild(del);
+    strip.appendChild(d);
+  });
 }
 
 /* ---------- Archiv-Ansicht ---------- */
@@ -234,7 +244,7 @@ async function renderArchiv() {
     const img = document.createElement("img");
     img.loading = "lazy";
     img.src = URL.createObjectURL(entry.blob);
-    img.onclick = () => openLb(entry);
+    img.onclick = () => openLb(entry, false);
     card.appendChild(img);
     grid.appendChild(card);
   });
@@ -243,12 +253,15 @@ async function renderArchiv() {
 function fileOf(entry) {
   return new File([entry.blob], `fotobox-filmstreifen-${entry.id}.jpg`, { type: "image/jpeg" });
 }
-function openLb(entry) {
+function openLb(entry, fromStrip) {
   currentEntry = entry;
   const f = fileOf(entry);
   el("lightboxImg").src = URL.createObjectURL(entry.blob);
   el("lbDl").href = el("lightboxImg").src;
   el("lbDl").download = f.name;
+  // aus dem Streifen der Hauptansicht: kein Senden/Download, nur vergrößern + löschen
+  el("lbShare").hidden = !!fromStrip;
+  el("lbDl").hidden = !!fromStrip;
   el("lightbox").classList.add("open");
 }
 el("lbClose").onclick = () => el("lightbox").classList.remove("open");
@@ -264,7 +277,8 @@ el("lbDel").onclick = async () => {
   if (currentEntry && confirm("Filmstreifen wirklich löschen?")) {
     try { await FotoDB.del(currentEntry.id); } catch (e) {}
     el("lightbox").classList.remove("open");
-    renderArchiv();
+    renderStrip();
+    if (!archivView.hidden) renderArchiv();
   }
 };
 
@@ -334,3 +348,4 @@ function loadInfo() {
 }
 loadInfo();
 updateArchivCount();
+renderStrip();
