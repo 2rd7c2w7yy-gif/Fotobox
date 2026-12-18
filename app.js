@@ -108,6 +108,21 @@ btnShoot.onclick = () => {
   }, 1000);
 };
 
+/* Countdown (3-2-1) zwischen den Aufnahmen */
+function countdownBreak() {
+  return new Promise(res => {
+    let n = Math.round(BURST_GAP / 1000); // 3
+    countdownEl.hidden = false;
+    countdownEl.textContent = n;
+    beep(660, 0.1);
+    const iv = setInterval(() => {
+      n--;
+      if (n > 0) { countdownEl.textContent = n; beep(660, 0.1); }
+      else { clearInterval(iv); countdownEl.hidden = true; res(); }
+    }, 1000);
+  });
+}
+
 async function runBurst() {
   const shots = [];
   const burstLabel = el("burstLabel");
@@ -119,7 +134,7 @@ async function runBurst() {
     flashEl.hidden = false;
     beep(1500, 0.06);
     setTimeout(() => { flashEl.hidden = true; }, 100);
-    if (k < BURST_COUNT - 1) await new Promise(r => setTimeout(r, BURST_GAP)); // 3 s Pause
+    if (k < BURST_COUNT - 1) await countdownBreak(); // 3 s Pause mit Countdown 3-2-1
   }
   burstLabel.hidden = true;
 
