@@ -8,7 +8,7 @@ const btnShoot = el("btnShoot"), btnCamera = el("btnCamera"), btnStartCam = el("
 const camToggle = el("camToggle");
 const countdownEl = el("countdown"), flashEl = el("flash"), camOff = el("camOff");
 const previewWrap = el("previewWrap"), previewGrid = el("previewGrid");
-const btnRetake = el("btnRetake"), btnShare = el("btnShare");
+const btnRetake = el("btnRetake"), btnDone = el("btnDone");
 const uploadStatus = el("uploadStatus");
 const boothView = el("boothView"), archivView = el("archivView");
 const btnViewArchiv = el("btnViewArchiv");
@@ -151,8 +151,7 @@ async function runBurst() {
         img.className = "preview-thumb";
         previewGrid.appendChild(img);
         previewWrap.hidden = false;
-        uploadStatus.textContent = "💾 im Archiv gespeichert – bereit zum Teilen";
-        btnShare.classList.add("pulse");
+        uploadStatus.textContent = "💾 im Archiv gespeichert";
       }
       busy = false;
     }, "image/jpeg", 0.92);
@@ -318,35 +317,9 @@ el("btnMoveAll").onclick = async () => {
   }
 };
 
-/* ---------- Teilen (1 Tap) ---------- */
-function stripFile() {
-  return stripBlob
-    ? [new File([stripBlob], `fotobox-filmstreifen-${Date.now()}.jpg`, { type: "image/jpeg" })]
-    : [];
-}
-async function shareStrip() {
-  const files = stripFile();
-  if (!files.length) return;
-  btnShare.classList.remove("pulse");
-  uploadStatus.textContent = "";
-  // kein title/text mitgeben – sonst zeigt iOS „Zu ‚Fotos‘ hinzufügen“ nicht an
-  if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
-    try {
-      await navigator.share({ files });
-      uploadStatus.textContent = "👍 Geteilt – im Menü „Zu ‚Fotos‘ hinzufügen“ tippen (1 Tap).";
-      return;
-    } catch (e) { if (e && e.name === "AbortError") return; }
-  }
-  files.forEach(f => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(f);
-    a.download = f.name;
-    a.click();
-  });
-  uploadStatus.textContent = "⬇️ Als Datei geladen (in „Dateien“).";
-}
-btnShare.onclick = shareStrip;
-btnRetake.onclick = () => { previewWrap.hidden = true; stripBlob = null; btnShare.classList.remove("pulse"); };
+/* ---------- Vorschau: kein Teilen in der Hauptansicht ---------- */
+btnDone.onclick = () => { previewWrap.hidden = true; stripBlob = null; };
+btnRetake.onclick = () => { previewWrap.hidden = true; stripBlob = null; };
 
 /* ---------- Album-Link + QR (nur wenn albumUrl konfiguriert) ---------- */
 function loadInfo() {
