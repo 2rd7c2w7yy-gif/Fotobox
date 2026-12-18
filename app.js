@@ -23,6 +23,31 @@ const BURST_COUNT = 3;
 const BURST_GAP = 3000;   // 3 Sekunden zwischen den Aufnahmen
 const COUNTDOWN = 5;      // Sekunden vor der ersten Aufnahme
 
+const FILTERS = [
+  ["normal", "Normal"], ["sw", "Schwarz-Weiß"], ["sepia", "Sepia"],
+  ["vintage", "Vintage"], ["cool", "Cool"], ["warm", "Warm"], ["kontrast", "Kontrast"]
+];
+let currentFilter = "normal";
+
+/* Filter-Leiste auf/zu */
+el("btnFilter").onclick = () => {
+  const bar = el("filterBar");
+  bar.hidden = !bar.hidden;
+  if (!bar.hidden && !bar.children.length) {
+    FILTERS.forEach(([val, label]) => {
+      const b = document.createElement("button");
+      b.className = "chip" + (val === currentFilter ? " active" : "");
+      b.textContent = label;
+      b.onclick = () => {
+        currentFilter = val;
+        [...bar.children].forEach(c => c.classList.remove("active"));
+        b.classList.add("active");
+      };
+      bar.appendChild(b);
+    });
+  }
+};
+
 /* ---------- Ansichten umschalten (Kamera-Stream bleibt aktiv!) ---------- */
 function showView(name) {
   const archiv = name === "archiv";
@@ -171,7 +196,31 @@ function drawShot() {
   if (facing === "user") { x.translate(w, 0); x.scale(-1, 1); } // Selfie ent-spiegeln
   x.drawImage(video, 0, 0, w, h);
   x.restore();
+  applyFilter(x, w, h);
   return c;
+}
+
+/* Filter (Pixel, läuft in jedem Browser) */
+function applyFilter(x, w, h) {
+  if (currentFilter === "normal") return;
+  const img = x.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    let nr = r, ng = g, nb = b;
+    switch (currentFilter) {
+      case "sw": { const v = 0.299 * r + 0.587 * g + 0.114 * b; nr = ng = nb = v; break; }
+      case "sepia": nr = r * 0.393 + g * 0.769 + b * 0.189; ng = r * 0.349 + g * 0.686 + b * 0.168; nb = r * 0.272 + g * 0.534 + b * 0.131; break;
+      case "vintage": nr = r * 0.9 + 40; ng = g * 0.8 + 25; nb = b * 0.6 + 10; break;
+      case "cool": nr = r * 0.85; ng = g * 0.95; nb = Math.min(255, b * 1.15 + 10); break;
+      case "warm": nr = Math.min(255, r * 1.12 + 12); ng = g * 0.98; nb = b * 0.82; break;
+      case "kontrast": { const f = 1.5; nr = (r - 128) * f + 128; ng = (g - 128) * f + 128; nb = (b - 128) * f + 128; break; }
+    }
+    d[i] = Math.min(255, Math.max(0, nr));
+    d[i + 1] = Math.min(255, Math.max(0, ng));
+    d[i + 2] = Math.min(255, Math.max(0, nb));
+  }
+  x.putImageData(img, 0, 0);
 }
 
 /* ---------- Filmstreifen: 3 Bilder, nur schmaler weißer Rand ---------- */
