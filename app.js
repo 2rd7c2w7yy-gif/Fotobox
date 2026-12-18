@@ -243,25 +243,49 @@ async function renderStrip() {
   });
 }
 
-/* ---------- Archiv-Ansicht ---------- */
+/* ---------- Archiv-Ansicht mit Mehrfachauswahl ---------- */
 let currentEntry = null;
+let selectMode = false;
+const selected = new Set();
+
+function updateSelButton() {
+  const b = el("btnMoveSel");
+  b.hidden = selected.size === 0;
+  b.textContent = `📤 Auswahl in Foto-App (${selected.size})`;
+}
+
 async function renderArchiv() {
   let items = [];
   try { items = await FotoDB.all(); } catch (e) { /* Privatmodus */ }
   el("empty").style.display = items.length ? "none" : "block";
   el("archivActions").hidden = !items.length;
+  el("btnSelectMode").textContent = selectMode ? "✖ Abbrechen" : "☑ Auswählen";
   const grid = el("grid");
   grid.innerHTML = "";
   items.forEach(entry => {
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card" + (selected.has(entry.id) ? " sel" : "");
+    const check = document.createElement("span");
+    check.className = "selcheck";
+    check.textContent = "✓";
     const img = document.createElement("img");
     img.loading = "lazy";
     img.src = URL.createObjectURL(entry.blob);
-    img.onclick = () => openLb(entry, false);
+    img.onclick = () => {
+      if (selectMode) {
+        if (selected.has(entry.id)) selected.delete(entry.id);
+        else selected.add(entry.id);
+        card.classList.toggle("sel", selected.has(entry.id));
+        updateSelButton();
+      } else {
+        openLb(entry, false);
+      }
+    };
     card.appendChild(img);
+    card.appendChild(check);
     grid.appendChild(card);
   });
+  updateSelButton();
   updateArchivCount();
 }
 function fileOf(entry) {
@@ -296,25 +320,47 @@ el("lbDel").onclick = async () => {
   }
 };
 
-/* Alle Filmstreifen auf einmal in die Fotos-App, dann Archiv leeren */
+/* Mehrere Dateien auf einmal teilen (iOS: „Zu ‚Fotos‘ hinzufügen“ nimmt alle) */
+async function shareFiles(files) {
+  if (!(navigator.share && navigator.canShare && navigator.canShare({ files }))) {
+    throw new Error("share-not-possible");
+  }
+  await navigator.share({ files });  // Abbruch → AbortError
+}
+
+async function moveEntriesToPhotos(entries, label) {
+  if (!entries.length) return;
+  if (!confirm(`${entries.length} ${label} in die Fotos-App verschieben?\nDanach werden sie aus dem Archiv gelöscht.`)) return;
+  try {
+    await shareFiles(entries.map(fileOf));
+  } catch (e) {
+    if (e && e.name === "AbortError") return;  // abgebrochen: nichts löschen
+    alert("Teilen nicht möglich – bitte einzeln über das Menü verschieben.");
+    return;
+  }
+  for (const entry of entries) {
+    try { await FotoDB.del(entry.id); } catch (e) {}
+    selected.delete(entry.id);
+  }
+  renderStrip();
+  if (!archivView.hidden) renderArchiv();
+  alert("✅ In der Fotos-App – aus dem Archiv entfernt.");
+}
+
+el("btnSelectMode").onclick = () => {
+  selectMode = !selectMode;
+  if (!selectMode) selected.clear();
+  renderArchiv();
+};
+el("btnMoveSel").onclick = async () => {
+  let items = [];
+  try { items = await FotoDB.all(); } catch (e) {}
+  await moveEntriesToPhotos(items.filter(e => selected.has(e.id)), "ausgewählte Filmstreifen");
+};
 el("btnMoveAll").onclick = async () => {
   let items = [];
-  try { items = await FotoDB.all(); } catch (e) { /* ignore */ }
-  if (!items.length) return;
-  if (!confirm(`${items.length} Filmstreifen in die Fotos-App verschieben?\nDanach werden sie aus dem Archiv gelöscht.`)) return;
-  const files = items.map(fileOf);
-  try {
-    if (!(navigator.share && navigator.canShare && navigator.canShare({ files }))) {
-      throw new Error("share-not-possible");
-    }
-    await navigator.share({ files });  // Abbruch → AbortError → nichts löschen
-    await FotoDB.clear();
-    renderArchiv();
-    alert("✅ In der Fotos-App – Archiv geleert.");
-  } catch (e) {
-    if (e && e.name === "AbortError") return;  // abgebrochen: Archiv bleibt
-    alert("Teilen aller auf einmal nicht möglich – bitte einzeln über das Menü verschieben.");
-  }
+  try { items = await FotoDB.all(); } catch (e) {}
+  await moveEntriesToPhotos(items, "Filmstreifen");
 };
 
 /* ---------- Vorschau: kein Teilen in der Hauptansicht ---------- */
