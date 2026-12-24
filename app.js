@@ -20,7 +20,7 @@ let stripBlob = null;
 let lastStripId = null;  // Archiv-ID des zuletzt aufgenommenen Streifens
 
 const BURST_COUNT = 3;
-const BURST_GAP = 3000;   // 3 Sekunden zwischen den Aufnahmen
+const BURST_GAP = 6000;   // 6 Sekunden zwischen den Aufnahmen
 const COUNTDOWN = 5;      // Sekunden vor der ersten Aufnahme
 
 const FILTERS = [
@@ -137,7 +137,7 @@ btnShoot.onclick = () => {
 /* Countdown (3-2-1) zwischen den Aufnahmen */
 function countdownBreak() {
   return new Promise(res => {
-    let n = Math.round(BURST_GAP / 1000); // 3
+    let n = Math.round(BURST_GAP / 1000); // 6
     countdownEl.hidden = false;
     countdownEl.textContent = n;
     beep(660, 0.1);
