@@ -32,7 +32,7 @@ const FRAMES = [
   ["none", "Ohne"], ["party", "🎉 Party"], ["gold", "Gold"], ["retro", "Retro"], ["rosa", "Rosa"]
 ];
 const STICKERS = ["🎉", "🥳", "😎", "❤️", "⭐", "🎈", "🍾", "😜"];
-const BURST_COUNT = 3, BURST_GAP = 900;
+const BURST_COUNT = 3, BURST_GAP = 9000;
 
 /* ---------- Chips ---------- */
 function buildChips(containerId, items, isActive, onPick) {
@@ -57,7 +57,7 @@ async function startCamera() {
   try {
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1440 } },
+      video: { facingMode: facing, width: { ideal: 3840 }, height: { ideal: 2160 } },
       audio: false
     });
     video.srcObject = stream;
